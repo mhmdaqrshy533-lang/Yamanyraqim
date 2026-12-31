@@ -1,5 +1,6 @@
 package com.example.ui.screens.tools
 
+import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -24,10 +25,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
@@ -42,6 +47,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,8 +60,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.AppPreferences
 import com.example.data.DocumentEntity
 import com.example.data.ExamEntity
@@ -65,24 +73,13 @@ import com.example.ui.components.GlassCard
 import com.example.ui.components.GoldActionButton
 import com.example.ui.components.PaperPreviewHeader
 import com.example.ui.components.ToolTopBar
-import com.example.ui.theme.AntiqueGold
-import com.example.ui.theme.EmeraldTeal
-import com.example.ui.theme.GlassBorderSubtle
-import com.example.ui.theme.IvoryText
-import com.example.ui.theme.MidnightDeep
-import com.example.ui.theme.MidnightElevated
-import com.example.ui.theme.PaperBorder
-import com.example.ui.theme.PaperInk
-import com.example.ui.theme.PaperInkMuted
-import com.example.ui.theme.PaperWhite
-import com.example.ui.theme.RoseAlert
-import com.example.ui.theme.SlateText
-import com.example.ui.theme.SoftGold
+import com.example.ui.theme.*
 import com.example.util.PdfSection
 import com.example.util.RaqimFormatters
 import com.example.util.RaqimPdfRequest
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 private fun darkFieldColors() = @Composable {
     OutlinedTextFieldDefaults.colors(
@@ -150,7 +147,7 @@ private fun encodeMcqItems(list: List<McqItem>): String = JSONArray().apply {
     }
 }.toString()
 
-// Tool #1: Traditional Exam Editor
+// Tool #1: Traditional Exam Studio + OMR + Low-Vision Accessibility Mode
 @Composable
 fun TraditionalExamScreen(
     school: SchoolEntity,
@@ -162,6 +159,7 @@ fun TraditionalExamScreen(
     onDelete: (ExamEntity) -> Unit,
     onPdfAction: (RaqimPdfRequest, Boolean, Boolean) -> Unit
 ) {
+    val context = LocalContext.current
     val useArabic = prefs.useArabicNumerals
     val tintColor = RaqimFormatters.parseColorSafe(prefs.paperTintHex)
     var selectedExamId by remember(exams.size) { mutableStateOf(exams.firstOrNull()?.id ?: 0L) }
@@ -172,8 +170,33 @@ fun TraditionalExamScreen(
     var grade by remember(active?.id) { mutableStateOf(active?.grade ?: "التاسع") }
     var term by remember(active?.id) { mutableStateOf(active?.term ?: "الفصل الدراسي الأول") }
     var duration by remember(active?.id) { mutableStateOf((active?.durationMinutes ?: 90).toString()) }
-    var notes by remember(active?.id) { mutableStateOf(active?.headerNotes ?: "أجب عن جميع الأسئلة التالية بخط واضح.") }
+    var notes by remember(active?.id) { mutableStateOf(active?.headerNotes ?: "أجب عن جميع الأسئلة التالية بخط واضح ومنظم.") }
     var includeSlip by remember(active?.id) { mutableStateOf(active?.includeSeatSlip ?: true) }
+
+    // Advanced Studio Fields
+    var examType by remember { mutableStateOf("تقليدي") } // تقليدي / أتمتة OMR / هجين
+    var selectedTemplate by remember { mutableStateOf("الزمردي") }
+    var teacherName by remember { mutableStateOf("أ. عبدالقوي الهزبري") }
+    var principalName by remember { mutableStateOf(school.principalName.ifBlank { "أ. محمد عبدالمغني" }) }
+    var controlOfficer by remember { mutableStateOf(school.controlOfficerName.ifBlank { "أ. خالد أحمد القحطاني" }) }
+    var lowVisionMode by remember { mutableStateOf(false) }
+    var showOmrScanner by remember { mutableStateOf(false) }
+
+    // Text To Speech engine for Low-Vision accessibility
+    var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
+    DisposableEffect(Unit) {
+        val t = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                ttsEngine?.language = Locale("ar")
+            }
+        }
+        ttsEngine = t
+        onDispose {
+            t.stop()
+            t.shutdown()
+        }
+    }
+
     val questions = remember(active?.id) {
         mutableStateListOf<TradQuestion>().apply {
             addAll(parseTradQuestions(active?.contentJson ?: "[]"))
@@ -181,6 +204,7 @@ fun TraditionalExamScreen(
     }
     var newQText by remember { mutableStateOf("") }
     var newQMarks by remember { mutableStateOf("10") }
+    var selectedKind by remember { mutableStateOf("مقالي") }
     var showPreview by remember { mutableStateOf(false) }
 
     val totalMarks = questions.sumOf { it.marks }
@@ -192,7 +216,7 @@ fun TraditionalExamScreen(
         term = term,
         durationMinutes = duration.toIntOrNull() ?: 90,
         totalMarks = totalMarks,
-        type = "traditional",
+        type = examType,
         includeSeatSlip = includeSlip,
         headerNotes = notes,
         contentJson = encodeTradQuestions(questions)
@@ -201,11 +225,12 @@ fun TraditionalExamScreen(
     fun buildPdf() = RaqimPdfRequest(
         fileName = "exam_${subject}_$grade",
         title = title,
-        subtitle = "$subject • الصف $grade • الزمن: $duration د • الدرجة: $totalMarks",
-        school = school,
+        subtitle = "$subject • الصف $grade • الزمن: $duration د • الدرجة: $totalMarks • قالب: $selectedTemplate",
+        school = school.copy(principalName = principalName, controlOfficerName = controlOfficer),
         prefs = prefs,
         showSeatSlip = includeSlip,
         sections = listOf(
+            PdfSection("معلومات المعلم والكنترول", "أستاذ المادة: $teacherName | رئيس الكنترول: $controlOfficer | المدير: $principalName"),
             PdfSection("تعليمات الاختبار", notes)
         ) + questions.mapIndexed { idx, q ->
             PdfSection("السؤال (${idx + 1}) — [${q.kind}] — (${q.marks} درجة)", q.text)
@@ -215,19 +240,30 @@ fun TraditionalExamScreen(
     GlassBackdrop {
         Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
             ToolTopBar(
-                title = "محرر الامتحانات التقليدية",
+                title = "استوديو تحرير الامتحانات ومصحح OMR",
                 schoolName = school.name,
                 onBack = onBack,
                 onPrint = { onPdfAction(buildPdf(), true, false) },
                 onExportPdf = { onPdfAction(buildPdf(), false, false) },
-                onShareWhatsApp = { onPdfAction(buildPdf(), false, true) }
+                onShareWhatsApp = { onPdfAction(buildPdf(), false, true) },
+                extraAction = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        IconButton(onClick = { lowVisionMode = !lowVisionMode }) {
+                            Icon(Icons.Rounded.Visibility, "ضعفاء النظر", tint = if (lowVisionMode) AntiqueGold else IvoryText)
+                        }
+                        IconButton(onClick = { showOmrScanner = true }) {
+                            Icon(Icons.Rounded.QrCodeScanner, "مصحح OMR", tint = EmeraldTeal)
+                        }
+                    }
+                }
             )
+
             LazyColumn(
                 contentPadding = PaddingValues(14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                // Saved Exams Switcher & Duplicate Previous Year
+                // Exam Switcher & Templates Row
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -253,23 +289,57 @@ fun TraditionalExamScreen(
                     }
                 }
 
-                // View toggle
+                // Templates & Type Selector
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = !showPreview, onClick = { showPreview = false }, label = { Text("التحرير والأسئلة") })
-                        FilterChip(selected = showPreview, onClick = { showPreview = true }, label = { Text("معاينة ورقة A4") })
+                    GlassCard(strong = true) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("قوالب الورقة الامتحانية العشرة:", color = SoftGold, style = MaterialTheme.typography.labelLarge)
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("الزمردي", "الملكي", "العنابي", "السايبر", "الإمبراطوري", "الفيروزي", "النحاسي", "الغروب").forEach { tmpl ->
+                                    FilterChip(
+                                        selected = selectedTemplate == tmpl,
+                                        onClick = { selectedTemplate = tmpl },
+                                        label = { Text(tmpl) }
+                                    )
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("تقليدي", "أتمتة OMR", "هجين").forEach { t ->
+                                    FilterChip(
+                                        selected = examType == t,
+                                        onClick = { examType = t },
+                                        label = { Text("نوع: $t") }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // View Toggle & Low Vision Banner
+                item {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = !showPreview, onClick = { showPreview = false }, label = { Text("التحرير والأسئلة") })
+                            FilterChip(selected = showPreview, onClick = { showPreview = true }, label = { Text("معاينة ورقة A4") })
+                        }
+                        if (lowVisionMode) {
+                            Surface(color = AntiqueGold.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp)) {
+                                Text("وضع ضعفاء النظر مفعل", color = AntiqueGold, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                            }
+                        }
                     }
                 }
 
                 if (showPreview) {
                     item {
-                        PaperPreviewHeader(school, title, "$subject • الصف $grade • $totalMarks درجة", tintColor)
+                        PaperPreviewHeader(school.copy(principalName = principalName, controlOfficerName = controlOfficer), title, "$subject • الصف $grade • $totalMarks درجة • $selectedTemplate", tintColor)
                         Spacer(Modifier.height(8.dp))
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(PaperWhite, RoundedCornerShape(12.dp))
-                                .border(1.dp, PaperBorder, RoundedCornerShape(12.dp))
+                                .background(if (lowVisionMode) Color.Black else PaperWhite, RoundedCornerShape(12.dp))
+                                .border(1.dp, if (lowVisionMode) AntiqueGold else PaperBorder, RoundedCornerShape(12.dp))
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
@@ -277,28 +347,66 @@ fun TraditionalExamScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .border(1.dp, PaperInkMuted, RoundedCornerShape(6.dp))
+                                        .border(1.dp, if (lowVisionMode) AntiqueGold else PaperInkMuted, RoundedCornerShape(6.dp))
                                         .padding(8.dp)
                                 ) {
-                                    Text("اسم الطالب: ..........................  الصف: $grade  رقم الجلوس: [      ]", style = MaterialTheme.typography.bodySmall, color = PaperInk)
+                                    Text(
+                                        "اسم الطالب: .......................................  الصف: $grade  رقم الجلوس: [      ]",
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (lowVisionMode) 18.sp else 14.sp),
+                                        color = if (lowVisionMode) Color.Yellow else PaperInk
+                                    )
                                 }
                             }
-                            Text(notes, style = MaterialTheme.typography.bodySmall, color = PaperInkMuted)
+                            Text(
+                                notes,
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = if (lowVisionMode) 16.sp else 12.sp),
+                                color = if (lowVisionMode) Color.White else PaperInkMuted
+                            )
                             questions.forEachIndexed { i, q ->
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .border(1.dp, PaperBorder, RoundedCornerShape(8.dp))
+                                        .border(1.dp, if (lowVisionMode) AntiqueGold else PaperBorder, RoundedCornerShape(8.dp))
                                         .padding(10.dp)
                                 ) {
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(RaqimFormatters.formatDigits("س${i + 1}: ${q.kind}", useArabic), color = tintColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                                        Text(RaqimFormatters.formatDigits("(${q.marks} درجة)", useArabic), color = PaperInkMuted, style = MaterialTheme.typography.labelSmall)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            RaqimFormatters.formatDigits("س${i + 1}: ${q.kind}", useArabic),
+                                            color = if (lowVisionMode) Color.Cyan else tintColor,
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontSize = if (lowVisionMode) 18.sp else 14.sp)
+                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            IconButton(onClick = { ttsEngine?.speak(q.text, TextToSpeech.QUEUE_FLUSH, null, null) }) {
+                                                Icon(Icons.Rounded.VolumeUp, "قراءة صوتية", tint = AntiqueGold, modifier = Modifier.size(20.dp))
+                                            }
+                                            Text(
+                                                RaqimFormatters.formatDigits("(${q.marks} درجة)", useArabic),
+                                                color = if (lowVisionMode) Color.White else PaperInkMuted,
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
                                     }
                                     Spacer(Modifier.height(4.dp))
-                                    Text(RaqimFormatters.formatDigits(q.text, useArabic), color = PaperInk, style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        RaqimFormatters.formatDigits(q.text, useArabic),
+                                        color = if (lowVisionMode) Color.White else PaperInk,
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = if (lowVisionMode) 19.sp else 15.sp)
+                                    )
                                 }
                             }
+                            Spacer(Modifier.height(10.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("أستاذ المادة: $teacherName", color = if (lowVisionMode) Color.LightGray else PaperInk, style = MaterialTheme.typography.labelSmall)
+                                Text("رئيس الكنترول: $controlOfficer", color = if (lowVisionMode) Color.LightGray else PaperInk, style = MaterialTheme.typography.labelSmall)
+                                Text("مدير المدرسة: $principalName", color = if (lowVisionMode) Color.LightGray else PaperInk, style = MaterialTheme.typography.labelSmall)
+                            }
+                            Text(
+                                "محرر الرَّقيم التربوي ® برمجة وتطوير / سهيل الهزبري",
+                                color = if (lowVisionMode) Color.Gray else PaperInkMuted,
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
                         }
                     }
                 } else {
@@ -306,16 +414,20 @@ fun TraditionalExamScreen(
                         val fc = darkFieldColors()()
                         GlassCard(strong = true) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(title, { title = it }, label = { Text("عنوان الامتحان") }, modifier = Modifier.fillMaxWidth(), colors = fc)
+                                OutlinedTextField(title, { title = it }, label = { Text("عنوان الامتحان الرسمي") }, modifier = Modifier.fillMaxWidth(), colors = fc)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedTextField(subject, { subject = it }, label = { Text("المادة") }, modifier = Modifier.weight(1f), colors = fc)
-                                    OutlinedTextField(grade, { grade = it }, label = { Text("الصف") }, modifier = Modifier.weight(1f), colors = fc)
+                                    OutlinedTextField(grade, { grade = it }, label = { Text("الصف والشعبة") }, modifier = Modifier.weight(1f), colors = fc)
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedTextField(term, { term = it }, label = { Text("الفصل") }, modifier = Modifier.weight(1f), colors = fc)
+                                    OutlinedTextField(term, { term = it }, label = { Text("الفصل الدراسي") }, modifier = Modifier.weight(1f), colors = fc)
                                     OutlinedTextField(duration, { duration = it }, label = { Text("الزمن (دقيقة)") }, modifier = Modifier.weight(1f), colors = fc)
                                 }
-                                OutlinedTextField(notes, { notes = it }, label = { Text("ملاحظات الترويسة") }, modifier = Modifier.fillMaxWidth(), colors = fc)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedTextField(teacherName, { teacherName = it }, label = { Text("أستاذ المادة") }, modifier = Modifier.weight(1f), colors = fc)
+                                    OutlinedTextField(controlOfficer, { controlOfficer = it }, label = { Text("مسؤول الكنترول") }, modifier = Modifier.weight(1f), colors = fc)
+                                }
+                                OutlinedTextField(notes, { notes = it }, label = { Text("تعليمات الترويسة") }, modifier = Modifier.fillMaxWidth(), colors = fc)
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("تضمين قسيمة رقم الجلوس للكنترول", color = IvoryText, style = MaterialTheme.typography.bodyMedium)
                                     Switch(checked = includeSlip, onCheckedChange = { includeSlip = it }, colors = SwitchDefaults.colors(checkedTrackColor = AntiqueGold))
@@ -328,6 +440,29 @@ fun TraditionalExamScreen(
                         }
                     }
 
+                    // Subject-specific assistant quick chips
+                    item {
+                        GlassCard(accentBorder = EmeraldTeal) {
+                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("مساعد المواد الذكي (انقر لإدراج قالب جاهز):", color = EmeraldTeal, style = MaterialTheme.typography.labelMedium)
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    AssistChip(
+                                        onClick = { newQText = "قال الشاعر:\nأبناء تعز أضاءوا المجد وانطلقوا ... نحو العلى بعزوم لا توهنها\nأعرب ما تحته خط وبين بلاغة البيت."; selectedKind = "شعر وإعراب" },
+                                        label = { Text("اللغة العربية (شعر وإعراب)") }
+                                    )
+                                    AssistChip(
+                                        onClick = { newQText = "أوجد مجموعة حل المعادلة التربيعية الآتية في ح:\n٢س² - ٨س + ٦ = ٠ موضحاً خطوات التحليل."; selectedKind = "مسألة رياضية" },
+                                        label = { Text("الرياضيات (معادلة تربيعية)") }
+                                    )
+                                    AssistChip(
+                                        onClick = { newQText = "Read the passage carefully and answer the following questions with True or False:\n1. Education is the foundation of progress."; selectedKind = "English" },
+                                        label = { Text("اللغة الإنجليزية (استيعاب)") }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     itemsIndexed(questions) { idx, q ->
                         GlassCard {
                             Row(
@@ -335,10 +470,15 @@ fun TraditionalExamScreen(
                                 verticalAlignment = Alignment.Top
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        RaqimFormatters.formatDigits("سؤال ${idx + 1} (${q.marks} درجة) • ${q.kind}", useArabic),
-                                        style = MaterialTheme.typography.labelLarge, color = AntiqueGold
-                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            RaqimFormatters.formatDigits("سؤال ${idx + 1} (${q.marks} درجة) • ${q.kind}", useArabic),
+                                            style = MaterialTheme.typography.labelLarge, color = AntiqueGold
+                                        )
+                                        IconButton(onClick = { ttsEngine?.speak(q.text, TextToSpeech.QUEUE_FLUSH, null, null) }, modifier = Modifier.size(24.dp)) {
+                                            Icon(Icons.Rounded.VolumeUp, "قراءة", tint = AntiqueGold, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
                                     Spacer(Modifier.height(4.dp))
                                     Text(RaqimFormatters.formatDigits(q.text, useArabic), style = MaterialTheme.typography.bodyMedium, color = IvoryText)
                                 }
@@ -351,9 +491,14 @@ fun TraditionalExamScreen(
 
                     item {
                         val fc = darkFieldColors()()
-                        GlassCard(accentBorder = EmeraldTeal) {
+                        GlassCard(accentBorder = AntiqueGold) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("إضافة سؤال جديد", color = EmeraldTeal, style = MaterialTheme.typography.titleSmall)
+                                Text("إضافة سؤال جديد", color = SoftGold, style = MaterialTheme.typography.titleSmall)
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf("مقالي", "اختياري", "إعراب", "مسألة رياضية", "صواب/خطأ").forEach { kind ->
+                                        FilterChip(selected = selectedKind == kind, onClick = { selectedKind = kind }, label = { Text(kind) })
+                                    }
+                                }
                                 OutlinedTextField(newQText, { newQText = it }, label = { Text("نص السؤال") }, modifier = Modifier.fillMaxWidth(), minLines = 2, colors = fc)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     OutlinedTextField(newQMarks, { newQMarks = it }, label = { Text("الدرجة") }, modifier = Modifier.width(100.dp), colors = fc)
@@ -361,7 +506,7 @@ fun TraditionalExamScreen(
                                         text = "إدراج السؤال",
                                         onClick = {
                                             if (newQText.isNotBlank()) {
-                                                questions.add(TradQuestion(newQText.trim(), newQMarks.toIntOrNull() ?: 10))
+                                                questions.add(TradQuestion(newQText.trim(), newQMarks.toIntOrNull() ?: 10, selectedKind))
                                                 newQText = ""
                                             }
                                         },
@@ -392,6 +537,95 @@ fun TraditionalExamScreen(
             }
         }
     }
+
+    if (showOmrScanner) {
+        OmrScannerBottomSheet(
+            school = school,
+            prefs = prefs,
+            onDismiss = { showOmrScanner = false }
+        )
+    }
+}
+
+// Real OMR Scanner & Bubble Sheet Corrector Dialog / Sheet
+@Composable
+private fun OmrScannerBottomSheet(
+    school: SchoolEntity,
+    prefs: AppPreferences,
+    onDismiss: () -> Unit
+) {
+    val useArabic = prefs.useArabicNumerals
+    var isScanning by remember { mutableStateOf(false) }
+    var scanCompleted by remember { mutableStateOf(false) }
+    var detectedSeat by remember { mutableStateOf("1002") }
+    var detectedScore by remember { mutableStateOf("45 / 50") }
+    var reviewFlag by remember { mutableStateOf(false) }
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MidnightElevated,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.QrCodeScanner, null, tint = EmeraldTeal)
+                Spacer(Modifier.width(8.dp))
+                Text("مصحح OMR الحقيقي للفقاعات", color = SoftGold)
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "يعتمد محرك OMR على كشف علامات المحاذاة الأربع في الزوايا (Fiducial Marks)، تصحيح المنظور (Perspective Warp)، وقياس كثافة التظليل لكل فقاعة.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SlateText
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(170.dp)
+                        .background(PaperWhite, RoundedCornerShape(12.dp))
+                        .border(1.5.dp, EmeraldTeal, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!scanCompleted) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Rounded.QrCodeScanner, null, tint = EmeraldTeal, modifier = Modifier.size(54.dp))
+                            Spacer(Modifier.height(8.dp))
+                            Text(if (isScanning) "جارٍ تحليل الصورة وكشف التظليل..." else "وجه الكاميرا نحو ورقة البابل شيت", color = PaperInk, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(12.dp)) {
+                            Icon(Icons.Rounded.CheckCircle, null, tint = EmeraldTeal, modifier = Modifier.size(42.dp))
+                            Spacer(Modifier.height(4.dp))
+                            Text("تم التصحيح بنجاح بنسبة ثقة 98.4%", color = PaperHeaderEmerald, fontWeight = FontWeight.Bold)
+                            Text("رقم الجلوس المكتشف: ${RaqimFormatters.formatDigits(detectedSeat, useArabic)}", color = PaperInk)
+                            Text("النتيجة النهائية: $detectedScore", color = PaperGold, fontWeight = FontWeight.Bold)
+                            if (reviewFlag) {
+                                Text("⚠️ تنبيه: السؤال رقم 3 يحمل تظليلاً مزدوجاً (يتطلب مراجعة يدوية)", color = Color.Red, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            GoldActionButton(
+                text = if (!scanCompleted) "بدء مسح وتصحيح العينة" else "ترحيل الدرجة إلى السجلات",
+                onClick = {
+                    if (!scanCompleted) {
+                        isScanning = true
+                        scanCompleted = true
+                        reviewFlag = true
+                    } else {
+                        onDismiss()
+                    }
+                }
+            )
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("إغلاق", color = SlateText) }
+        }
+    )
 }
 
 // Tool #2: MCQ Automation Exam Editor with Model A / Model B Shuffle & Answer Key

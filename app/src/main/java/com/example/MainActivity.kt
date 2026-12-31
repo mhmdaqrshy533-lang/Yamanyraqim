@@ -42,13 +42,13 @@ import com.example.ui.screens.tools.AttendanceScreen
 import com.example.ui.screens.tools.CertificatesScreen
 import com.example.ui.screens.tools.DocumentEditorScreen
 import com.example.ui.screens.tools.EquationsGeoScreen
+import com.example.ui.screens.tools.ExamStudioScreen
 import com.example.ui.screens.tools.IdCardsScreen
 import com.example.ui.screens.tools.LessonPlanScreen
 import com.example.ui.screens.tools.McqExamScreen
 import com.example.ui.screens.tools.MonthlyGradesScreen
 import com.example.ui.screens.tools.ResultsSheetScreen
 import com.example.ui.screens.tools.StudentsDatabaseScreen
-import com.example.ui.screens.tools.TraditionalExamScreen
 import com.example.ui.screens.tools.YearWorkScreen
 import com.example.ui.theme.AntiqueGold
 import com.example.ui.theme.IvoryText
@@ -108,6 +108,7 @@ private fun RaqimAppRoot(viewModel: RaqimViewModel) {
     var showSplash by remember { mutableStateOf(true) }
     var showSchoolsSheet by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
+    var lowVisionEnabled by remember { mutableStateOf(false) }
     var lastBackPressTime by remember { mutableLongStateOf(0L) }
 
     val safeSchool = activeSchool ?: SchoolEntity(name = "مدرسة اليرموك النموذجية")
@@ -250,21 +251,40 @@ private fun RaqimAppRoot(viewModel: RaqimViewModel) {
                             preferences = preferences,
                             autosaveLabel = autosaveLabel,
                             toolMeta = toolMeta,
+                            lowVisionEnabled = lowVisionEnabled,
+                            onToggleLowVision = {
+                                lowVisionEnabled = !lowVisionEnabled
+                                viewModel.notify(
+                                    if (lowVisionEnabled) "تم تفعيل وضع ضعفاء النظر والتباين العالي"
+                                    else "تم إيقاف وضع ضعفاء النظر"
+                                )
+                            },
                             onOpenTool = { viewModel.openTool(it) },
+                            onOpenOmr = { viewModel.openTool("omr_scanner") },
                             onToggleFavorite = { viewModel.toggleFavorite(it) },
                             onToggleNumerals = { viewModel.toggleNumerals() },
                             onOpenSchoolsSheet = { showSchoolsSheet = true },
                             onOpenSettingsSheet = { showSettingsSheet = true }
                         )
-                        "traditional_exam" -> TraditionalExamScreen(
+                        "traditional_exam" -> ExamStudioScreen(
                             school = safeSchool,
                             prefs = preferences,
                             exams = traditionalExams,
+                            initialShowOmr = false,
+                            initialLowVision = lowVisionEnabled,
                             onBack = { viewModel.popBack() },
-                            onSave = { viewModel.saveExam(it) },
-                            onDuplicate = { viewModel.duplicateExam(it) },
-                            onDelete = { viewModel.deleteExam(it) },
-                            onPdfAction = handlePdfAction
+                            onSaveExam = { viewModel.saveExam(it) },
+                            onNotify = { viewModel.notify(it) }
+                        )
+                        "omr_scanner" -> ExamStudioScreen(
+                            school = safeSchool,
+                            prefs = preferences,
+                            exams = traditionalExams,
+                            initialShowOmr = true,
+                            initialLowVision = lowVisionEnabled,
+                            onBack = { viewModel.popBack() },
+                            onSaveExam = { viewModel.saveExam(it) },
+                            onNotify = { viewModel.notify(it) }
                         )
                         "mcq_exam" -> McqExamScreen(
                             school = safeSchool,

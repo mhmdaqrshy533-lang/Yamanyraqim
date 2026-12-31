@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استوديو محرر الامتحانات — محرر الرَّقيم التربوي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        @page { size: A4 portrait; margin: 0mm; }
+
+        :root {
+            --primary: #0F172A;
+            --secondary: #0D47A1;
+            --accent: #FFB300;
+            --bg-light: #F1F5F9;
+            --page-bg: #FFFFFF;
+            --header-grad: linear-gradient(135deg, #0F172A 0%, #0D47A1 100%);
+            --q-radius: 6px;
+            --q-border: 1.2px solid #334155;
+            --q-header-border-r: 5px solid #FFB300;
+            --q-header-border-b: none;
+            --q-header-bg: #0F172A;
+            --q-header-color: #FFFFFF;
+            --bubble-radius: 50%;
+            --title-radius: 6px;
+            --main-font: 'Cairo', 'Amiri', sans-serif;
+            --paper-scale: 1;
+        }
+
+        /* ==================== القوالب العشرة ==================== */
+        body.theme-royal { --primary: #0F172A; --secondary: #0D47A1; --accent: #FFB300; --bg-light: #F1F5F9; --header-grad: linear-gradient(135deg, #0F172A 0%, #0D47A1 100%); --q-header-bg: #0F172A; --q-header-color: #FFFFFF; }
+        body.theme-emerald { --primary: #064E3B; --secondary: #047857; --accent: #D97706; --bg-light: #ECFDF5; --header-grad: linear-gradient(135deg, #064E3B 0%, #10B981 100%); --q-header-bg: #D1FAE5; --q-header-color: #064E3B; --q-radius: 12px; --title-radius: 20px; }
+        body.theme-crimson { --primary: #7F1D1D; --secondary: #991B1B; --accent: #CA8A04; --bg-light: #FEF2F2; --header-grad: linear-gradient(90deg, #450A0A 0%, #7F1D1D 50%, #991B1B 100%); --q-header-bg: #7F1D1D; --q-header-color: #FFFFFF; --q-radius: 0px; --title-radius: 0px; }
+        body.theme-cyber { --primary: #09090B; --secondary: #0891B2; --accent: #06B6D4; --bg-light: #ECFEFF; --header-grad: linear-gradient(120deg, #09090B 0%, #164E63 100%); --q-header-bg: #18181B; --q-header-color: #22D3EE; --bubble-radius: 0%; }
+        body.theme-imperial { --primary: #3B0764; --secondary: #6B21A8; --accent: #C084FC; --bg-light: #FAF5FF; --header-grad: linear-gradient(135deg, #3B0764 0%, #7E22CE 100%); --q-header-bg: #F3E8FF; --q-header-color: #3B0764; --q-radius: 10px; }
+        body.theme-teal { --primary: #134E4A; --secondary: #0F766E; --accent: #14B8A6; --bg-light: #F0FDFA; --header-grad: linear-gradient(135deg, #115E59 0%, #0D9488 100%); --q-header-bg: #134E4A; --q-header-color: #FFFFFF; --q-radius: 14px 2px 14px 2px; }
+        body.theme-bronze { --primary: #451A03; --secondary: #78350F; --accent: #B45309; --bg-light: #FFFBEB; --header-grad: linear-gradient(135deg, #451A03 0%, #92400E 100%); --q-header-bg: #FEF3C7; --q-header-color: #451A03; --q-border: 1.5px double #78350F; }
+        body.theme-graphite { --primary: #111827; --secondary: #374151; --accent: #000000; --bg-light: #F3F4F6; --header-grad: linear-gradient(135deg, #111827 0%, #374151 100%); --q-header-bg: #E5E7EB; --q-header-color: #000000; --q-radius: 0px; }
+        body.theme-sunset { --primary: #1E293B; --secondary: #C2410C; --accent: #EA580C; --bg-light: #FFF7ED; --header-grad: linear-gradient(135deg, #1E293B 0%, #C2410C 100%); --q-header-bg: #1E293B; --q-header-color: #FFEDD5; --bubble-radius: 25%; }
+        body.theme-sky { --primary: #0C4A6E; --secondary: #0284C7; --accent: #38BDF8; --bg-light: #F0F9FF; --header-grad: linear-gradient(135deg, #0369A1 0%, #0284C7 100%); --q-header-bg: #E0F2FE; --q-header-color: #0C4A6E; --q-radius: 10px; }
+
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at top right, #172554, #090d16 65%);
+            color: #f8fafc;
+            font-family: var(--main-font);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== الشريط العلوي الزجاجي ==================== */
+        .studio-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 179, 0, 0.35);
+        }
+
+        .brand-cluster { display: flex; align-items: center; gap: 10px; }
+        .brand-title { font-weight: 900; font-size: 15px; color: #fff; }
+        .brand-sub { font-size: 11px; color: #fbbf24; }
+
+        .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.18s ease;
+        }
+        .btn-gold { background: #FFB300; color: #0f172a; }
+        .btn-teal { background: #14B8A6; color: #042f2e; }
+        .btn-sky { background: #38BDF8; color: #082f49; }
+        .btn-glass { background: rgba(255,255,255,0.1); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18); }
+        .btn-danger { background: rgba(239,68,68,0.2); color: #fecaca; border: 1px solid rgba(239,68,68,0.45); }
+        .btn.active { outline: 2px solid #FFB300; background: rgba(255,179,0,0.22); }
+
+        /* ==================== مساحة العمل المقسمة ==================== */
+        .studio-workspace {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 14px;
+            padding: 14px;
+            flex: 1;
+            align-items: start;
+        }
+
+        .editor-pane {
+            position: sticky;
+            top: 66px;
+            max-height: calc(100vh - 84px);
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
+        .tab-btn {
+            background: rgba(255,255,255,0.06);
+            color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 7px 4px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .tab-btn.active { background: #FFB300; color: #0f172a; border-color: #FFB300; }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+        .field label { font-size: 11px; color: #cbd5e1; font-weight: 700; }
+        .field input, .field select, .field textarea {
+            background: rgba(2, 6, 23, 0.75);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .q-card-editor {
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        .q-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; font-weight: 800; color: #fbbf24; }
+
+        .score-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: rgba(20, 184, 166, 0.14);
+            border: 1px solid rgba(20, 184, 166, 0.4);
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .score-bar.warn { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
+
+        /* ==================== معاينة A4 الحية ==================== */
+        .preview-pane { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            background: var(--page-bg);
+            color: #0f172a;
+            padding: 9mm 16mm;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: scale(var(--paper-scale));
+            transform-origin: top center;
+            overflow: hidden;
+        }
+
+        .omr-corner {
+            position: absolute;
+            width: 10mm;
+            height: 10mm;
+            border: 2.5px solid #0f172a;
+            z-index: 12;
+            pointer-events: none;
+        }
+        .omr-corner.tl { top: 4mm; right: 4mm; border-left: none; border-bottom: none; }
+        .omr-corner.tr { top: 4mm; left: 4mm; border-right: none; border-bottom: none; }
+        .omr-corner.bl { bottom: 4mm; right: 4mm; border-left: none; border-top: none; }
+        .omr-corner.br { bottom: 4mm; left: 4mm; border-right: none; border-top: none; }
+
+        .edge-signature {
+            position: absolute;
+            top: 50%;
+            left: 5.5mm;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            font-size: 12px;
+            font-weight: 900;
+            color: rgba(15, 23, 42, 0.25);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .watermark-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .watermark-layer img { max-width: 260px; max-height: 260px; opacity: 0.12; filter: grayscale(100%); }
+
+        .content-layer { position: relative; z-index: 5; }
+
+        .header {
+            display: grid;
+            grid-template-columns: 1fr 118px 1fr;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 5px;
+            margin-bottom: 6px;
+        }
+        .header-text { font-size: 11px; font-weight: 800; line-height: 1.38; color: var(--primary); }
+        .header-text.left-col { text-align: left; }
+
+        .logo-frame { display: flex; align-items: center; justify-content: center; position: relative; }
+        .logo-frame img { width: 84px; height: 72px; object-fit: contain; display: none; }
+
+        .exam-title-bar {
+            background: var(--header-grad);
+            color: #fff;
+            text-align: center;
+            padding: 5px;
+            border-radius: var(--title-radius);
+            border-bottom: 2.5px solid var(--accent);
+            font-size: 14px;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            background: var(--bg-light);
+            border: 1.2px solid var(--primary);
+            border-radius: var(--q-radius);
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 8px;
+            border: 1.2px dashed var(--secondary);
+            border-radius: var(--q-radius);
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .anti-cheat-banner {
+            background: #fef2f2;
+            border: 1.2px solid #991b1b;
+            border-right: 5px solid #991b1b;
+            color: #7f1d1d;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .question-block {
+            border: var(--q-border);
+            border-radius: var(--q-radius);
+            overflow: hidden;
+            margin-bottom: 6px;
+            break-inside: avoid;
+        }
+        .q-header {
+            background: var(--q-header-bg);
+            color: var(--q-header-color);
+            border-right: var(--q-header-border-r);
+            padding: 3px 8px;
+            font-size: 11.2px;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+        }
+        .q-body { padding: 5px 9px; font-size: 11.2px; font-weight: 700; background: rgba(255,255,255,0.72); }
+
+        .tf-item { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; border-bottom: 1px dotted #cbd5e1; }
+        .tf-item:last-child { border-bottom: none; }
+        .bubbles-tf { display: flex; gap: 5px; }
+
+        .mcq-item { padding: 2px 0; border-bottom: 1px dotted #cbd5e1; }
+        .mcq-item:last-child { border-bottom: none; }
+        .mcq-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; padding-right: 8px; }
+        .mcq-opt { display: flex; align-items: center; gap: 4px; font-size: 10.6px; }
+
+        .bubble {
+            width: 16px;
+            height: 16px;
+            border: 1.4px solid var(--primary);
+            border-radius: var(--bubble-radius);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 900;
+            background: #fff;
+            color: var(--primary);
+        }
+
+        .answer-line { border-bottom: 1.2px dotted #475569; height: 14px; margin-top: 2px; }
+        .geo-box { display: flex; justify-content: center; margin: 6px 0; }
+
+        .footer { border-top: 2px solid var(--primary); padding-top: 4px; margin-top: 6px; }
+        .signatures { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 10.5px; font-weight: 800; color: var(--primary); }
+        .signatures span { display: block; color: var(--secondary); font-size: 11px; }
+        .footer-note { text-align: center; font-size: 10px; font-weight: 800; margin-top: 3px; background: var(--bg-light); border: 1px solid var(--secondary); border-radius: 4px; padding: 2px; color: var(--primary); }
+
+        /* ==================== وضع لضعفاء النظر ==================== */
+        body.low-vision .page { font-size: 1.16em; }
+        body.low-vision .q-body, body.low-vision .header-text, body.low-vision .meta-grid { font-size: 13px; }
+        body.low-vision .bubble { width: 21px; height: 21px; border-width: 2px; font-size: 11px; }
+
+        .icon-svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+        @media (max-width: 1080px) {
+            .studio-workspace { grid-template-columns: 1fr; }
+            .editor-pane { position: static; max-height: none; }
+        }
+
+        @media print {
+            body { background: #fff; }
+            .studio-topbar, .editor-pane, .no-print { display: none !important; }
+            .studio-workspace { display: block; padding: 0; }
+            .page {
+                margin: 0;
+                box-shadow: none;
+                transform: none !important;
+                page-break-after: always;
+            }
+            .page:last-child { page-break-after: auto; }
+        }
+    </style>
+</head>
+<body class="theme-royal">
+
+    <!-- تعريف مكتبة الأيقونات الهندسية المعقدة -->
+    <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+        <defs>
+            <symbol id="ico-raqeem" viewBox="0 0 64 64">
+                <polygon points="32,3 54,14 61,32 54,50 32,61 10,50 3,32 10,14" fill="none" stroke="#FFB300" stroke-width="2.5"/>
+                <polygon points="32,11 48,19 53,32 48,45 32,53 16,45 11,32 16,19" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="3 2"/>
+                <path d="M16 42 Q32 22 48 42" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="32" cy="21" r="3.5" fill="#FFB300"/>
+            </symbol>
+            <symbol id="ico-shuffle" viewBox="0 0 24 24">
+                <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+            <symbol id="ico-pdf" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2"/>
+                <polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 15h8M8 18h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </symbol>
+            <symbol id="ico-eye" viewBox="0 0 24 24">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <header class="studio-topbar">
+        <div class="brand-cluster">
+            <svg width="36" height="36"><use href="#ico-raqeem"></use></svg>
+            <div>
+                <div class="brand-title">استوديو محرر الامتحانات — محرر الرَّقيم التربوي</div>
+                <div class="brand-sub">برمجة وتطوير: المهندس / سهيل الهزبري • متوافق مع Google AI Studio</div>
+            </div>
+        </div>
+
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-gold active" id="btnModelA" onclick="switchModel('A')">النموذج (أ)</button>
+            <button type="button" class="btn btn-glass" id="btnModelB" onclick="switchModel('B')">النموذج (ب)</button>
+            <button type="button" class="btn btn-sky" onclick="generateModelBFromA()">
+                <svg class="icon-svg"><use href="#ico-shuffle"></use></svg> توليد ب من أ
+            </button>
+            <button type="button" class="btn btn-glass" id="btnLowVision" onclick="toggleLowVision()">
+                <svg class="icon-svg"><use href="#ico-eye"></use></svg> ضعاف النظر
+            </button>
+            <button type="button" class="btn btn-teal" id="pdfBtn" onclick="exportColorLockedPDF()">
+                <svg class="icon-svg"><use href="#ico-pdf"></use></svg> تصدير PDF
+            </button>
+            <button type="button" class="btn btn-gold" onclick="window.print()">طباعة</button>
+        </div>
+    </header>
+
+    <main class="studio-workspace">
+        <!-- لوحة التحرير المنظمة -->
+        <aside class="editor-pane">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" onclick="openTab('metaTab', this)">البيانات</button>
+                <button type="button" class="tab-btn" onclick="openTab('questionsTab', this)">الأسئلة</button>
+                <button type="button" class="tab-btn" onclick="openTab('styleTab', this)">القوالب</button>
+                <button type="button" class="tab-btn" onclick="openTab('keyTab', this)">المفتاح</button>
+            </div>
+
+            <!-- تبويب البيانات -->
+            <section id="metaTab" class="tab-panel active">
+                <div class="field-grid">
+                    <div class="field"><label>المحافظة</label><input id="fGov" oninput="syncMeta()"></div>
+                    <div class="field"><label>المديرية</label><input id="fDistrict" oninput="syncMeta()"></div>
+                </div>
+                <div class="field"><label>المدرسة</label><input id="fSchool" oninput="syncMeta()"></div>
+                <div class="field"><label>عنوان الامتحان</label><input id="fTitle" oninput="syncMeta()"></div>
+                <div class="field-grid">
+                    <div class="field"><label>المادة</label><input id="fSubject" oninput="syncMeta()"></div>
+                    <div class="field"><label>الصف</label><input id="fGrade" oninput="syncMeta()"></div>
+                    <div class="field"><label>الزمن</label><input id="fDuration" oninput="syncMeta()"></div>
+                    <div class="field"><label>العام الدراسي</label><input id="fYear" oninput="syncMeta()"></div>
+                </div>
+                <div class="field-grid">
+                    <div class="field"><label>أستاذ المادة</label><input id="fTeacher" oninput="syncMeta()"></div>
+                    <div class="field"><label>مدير المدرسة</label><input id="fPrincipal" oninput="syncMeta()"></div>
+                </div>
+                <div class="field"><label>رئيس الكنترول</label><input id="fControl" oninput="syncMeta()"></div>
+            </section>
+
+            <!-- تبويب الأسئلة -->
+            <section id="questionsTab" class="tab-panel">
+                <div id="scoreStatus" class="score-bar">مجموع الدرجات: 0</div>
+                <div class="field-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <button type="button" class="btn btn-gold" onclick="addQuestion('tf')">+ صح / خطأ</button>
+                    <button type="button" class="btn btn-sky" onclick="addQuestion('mcq')">+ اختيار متعدد</button>
+                    <button type="button" class="btn btn-glass" onclick="addQuestion('essay')">+ مقالي / إعراب</button>
+                    <button type="button" class="btn btn-teal" onclick="addQuestion('geo')">+ شكل هندسي</button>
+                </div>
+                <div id="questionsEditorList"></div>
+            </section>
+
+            <!-- تبويب القوالب والملفات -->
+            <section id="styleTab" class="tab-panel">
+                <div class="field">
+                    <label>القالب البصري (10 قوالب)</label>
+                    <select id="themeSelect" onchange="changeTheme(this.value)">
+                        <option value="theme-royal">1. الملكي الكلاسيكي</option>
+                        <option value="theme-emerald">2. الزمردي الأكاديمي</option>
+                        <option value="theme-crimson">3. العنابي الرسمي</option>
+                        <option value="theme-cyber">4. السايبر المستقبلي</option>
+                        <option value="theme-imperial">5. البنفسجي الإمبراطوري</option>
+                        <option value="theme-teal">6. الفيروزي البحري</option>
+                        <option value="theme-bronze">7. النحاسي الكلاسيكي</option>
+                        <option value="theme-graphite">8. القرافيت المطفي</option>
+                        <option value="theme-sunset">9. الغروب الهندسي</option>
+                        <option value="theme-sky">10. الأزرق السماوي</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>تكبير المعاينة على الشاشة</label>
+                    <input type="range" min="0.65" max="1.05" step="0.05" value="0.92" oninput="setPaperScale(this.value)">
+                </div>
+                <div class="field-grid">
+                    <label class="btn btn-glass">رفع شعار <input type="file" accept="image/*" hidden onchange="loadImage(event, 'mainLogo')"></label>
+                    <label class="btn btn-glass">علامة مائية <input type="file" accept="image/*" hidden onchange="loadImage(event, 'watermark')"></label>
+                </div>
+                <div class="field-grid">
+                    <button type="button" class="btn btn-gold" onclick="exportRaqJson()">تصدير .raq.json</button>
+                    <label class="btn btn-glass">استيراد JSON <input type="file" accept=".json,.raq" hidden onchange="importRaqJson(event)"></label>
+                </div>
+            </section>
+
+            <!-- تبويب مفتاح الإجابة -->
+            <section id="keyTab" class="tab-panel">
+                <div id="answerKeyBox" style="font-size:12px; line-height:1.8;"></div>
+            </section>
+        </aside>
+
+        <!-- مساحة المعاينة الحية لورقة A4 -->
+        <section class="preview-pane" id="paperPreview"></section>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'raqeem_exam_studio_v1';
+
+        const state = {
+            activeModel: 'A',
+            theme: 'theme-royal',
+            lowVision: false,
+            mainLogo: '',
+            watermark: '',
+            meta: {
+                gov: 'محافظة تعز',
+                district: 'مديرية شرعب الرونة',
+                school: 'مدرسة اليرموك النموذجية',
+                title: 'امتحان نهاية العام الدراسي 2027/2026م',
+                subject: 'اللغة العربية',
+                grade: 'الثاني الثانوي',
+                duration: 'ثلاث ساعات',
+                year: '2027/2026',
+                teacher: 'الأستاذ القدير / عبدالقوي الهزبري',
+                control: 'لجنة النظام والمراقبة',
+                principal: 'أ / محمد عبدالمغني'
+            },
+            models: {
+                A: [
+                    { id: 'q1', type: 'tf', title: 'السؤال الأول: صح أم خطأ', score: 5, text: 'كاتب رسالة الغفران هو أبو العلاء المعري.', answer: 'ص' },
+                    { id: 'q2', type: 'mcq', title: 'السؤال الثاني: اختر الإجابة الصحيحة', score: 5, text: 'اسم المفعول من الفعل (بنى):', options: ['مبنا', 'باني', 'مبني', 'كل ما سبق'], answer: 'ج' },
+                    { id: 'q3', type: 'geo', title: 'السؤال الثالث: هندسة الأشكال', score: 4, text: 'احسب مساحة الشكل الهندسي المرسوم بدلالة نصف القطر (نق):', shape: 'mandala', answer: 'حسب المعطيات' },
+                    { id: 'q4', type: 'essay', title: 'السؤال الرابع: الإعراب', score: 6, text: 'أعرب الجملة: قم للمعلم وفّه التبجيلا.', lines: 3, answer: 'قم: فعل أمر مبني على السكون...' }
+                ],
+                B: [
+                    { id: 'q2', type: 'mcq', title: 'السؤال الأول: اختر الإجابة الصحيحة', score: 5, text: 'اسم المفعول من الفعل (بنى):', options: ['باني', 'مبني', 'مبنا', 'كل ما سبق'], answer: 'ب' },
+                    { id: 'q1', type: 'tf', title: 'السؤال الثاني: صح أم خطأ', score: 5, text: 'كاتب رسالة الغفران هو أبو العلاء المعري.', answer: 'ص' },
+                    { id: 'q4', type: 'essay', title: 'السؤال الثالث: الإعراب', score: 6, text: 'أعرب الجملة: قم للمعلم وفّه التبجيلا.', lines: 3, answer: 'قم: فعل أمر مبني على السكون...' },
+                    { id: 'q3', type: 'geo', title: 'السؤال الرابع: هندسة الأشكال', score: 4, text: 'احسب مساحة الشكل الهندسي المرسوم بدلالة نصف القطر (نق):', shape: 'mandala', answer: 'حسب المعطيات' }
+                ]
+            }
+        };
+
+        function buildComplexGeoSVG(type = 'mandala') {
+            if (type === 'mandala') {
+                return `
+                <svg class="geo-box" width="150" height="90" viewBox="0 0 150 90">
+                    <rect x="4" y="4" width="142" height="82" rx="6" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                    <circle cx="75" cy="45" r="32" fill="none" stroke="#0d47a1" stroke-width="1.6"/>
+                    <polygon points="75,15 103,62 47,62" fill="none" stroke="#ffb300" stroke-width="1.6"/>
+                    <polygon points="75,75 103,28 47,28" fill="none" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <circle cx="75" cy="45" r="6" fill="#0d47a1"/>
+                </svg>`;
+            }
+            return '';
+        }
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '').trim();
+            if (clean.length !== 6) return [15, 23, 42];
+            return [
+                parseInt(clean.slice(0, 2), 16),
+                parseInt(clean.slice(2, 4), 16),
+                parseInt(clean.slice(4, 6), 16)
+            ];
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                Object.assign(state.meta, parsed.meta || {});
+                if (parsed.models?.A && parsed.models?.B) state.models = parsed.models;
+                if (parsed.theme) state.theme = parsed.theme;
+                if (typeof parsed.lowVision === 'boolean') state.lowVision = parsed.lowVision;
+            } catch (_) {}
+        }
+
+        function hydrateInputs() {
+            fGov.value = state.meta.gov;
+            fDistrict.value = state.meta.district;
+            fSchool.value = state.meta.school;
+            fTitle.value = state.meta.title;
+            fSubject.value = state.meta.subject;
+            fGrade.value = state.meta.grade;
+            fDuration.value = state.meta.duration;
+            fYear.value = state.meta.year;
+            fTeacher.value = state.meta.teacher;
+            fControl.value = state.meta.control;
+            fPrincipal.value = state.meta.principal;
+            themeSelect.value = state.theme;
+            changeTheme(state.theme);
+            document.body.classList.toggle('low-vision', state.lowVision);
+            btnLowVision.classList.toggle('active', state.lowVision);
+        }
+
+        function syncMeta() {
+            state.meta.gov = fGov.value;
+            state.meta.district = fDistrict.value;
+            state.meta.school = fSchool.value;
+            state.meta.title = fTitle.value;
+            state.meta.subject = fSubject.value;
+            state.meta.grade = fGrade.value;
+            state.meta.duration = fDuration.value;
+            state.meta.year = fYear.value;
+            state.meta.teacher = fTeacher.value;
+            state.meta.control = fControl.value;
+            state.meta.principal = fPrincipal.value;
+            saveState();
+            renderPreview();
+        }
+
+        function openTab(tabId, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function changeTheme(themeClass) {
+            state.theme = themeClass;
+            document.body.className = document.body.className
+                .split(' ')
+                .filter(c => !c.startsWith('theme-'))
+                .concat(themeClass)
+                .join(' ');
+            if (state.lowVision) document.body.classList.add('low-vision');
+            saveState();
+        }
+
+        function switchModel(model) {
+            state.activeModel = model;
+            btnModelA.classList.toggle('active', model === 'A');
+            btnModelB.classList.toggle('active', model === 'B');
+            renderEditorList();
+            renderPreview();
+            renderAnswerKey();
+        }
+
+        function toggleLowVision() {
+            state.lowVision = !state.lowVision;
+            document.body.classList.toggle('low-vision', state.lowVision);
+            btnLowVision.classList.toggle('active', state.lowVision);
+            saveState();
+        }
+
+        function setPaperScale(val) {
+            document.documentElement.style.setProperty('--paper-scale', val);
+        }
+
+        function addQuestion(type) {
+            const list = state.models[state.activeModel];
+            const num = list.length + 1;
+            const item = {
+                id: 'q_' + Date.now(),
+                type,
+                title: `السؤال ${num}`,
+                score: type === 'essay' ? 4 : 2,
+                text: 'اكتب نص السؤال هنا...',
+                options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'],
+                lines: 2,
+                shape: 'mandala',
+                answer: type === 'tf' ? 'ص' : 'أ'
+            };
+            list.push(item);
+            saveState();
+            renderEditorList();
+            renderPreview();
+            renderAnswerKey();
+        }
+
+        function removeQuestion(index) {
+            state.models[state.activeModel].splice(index, 1);
+            saveState();
+            renderEditorList();
+            renderPreview();
+            renderAnswerKey();
+        }
+
+        function updateQuestion(index, key, value) {
+            state.models[state.activeModel][index][key] = value;
+            saveState();
+            renderPreview();
+            renderAnswerKey();
+            updateScoreBar();
+        }
+
+        function generateModelBFromA() {
+            const cloned = JSON.parse(JSON.stringify(state.models.A));
+            for (let i = cloned.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+            }
+            cloned.forEach((q, idx) => {
+                q.title = q.title.replace(/^السؤال\s+\S+/, `السؤال ${idx + 1}`);
+                if (q.type === 'mcq' && Array.isArray(q.options)) {
+                    const letters = ['أ', 'ب', 'ج', 'د'];
+                    const ansIdx = letters.indexOf(q.answer);
+                    const pairs = q.options.map((opt, i) => ({ opt, isCorrect: i === ansIdx }));
+                    for (let i = pairs.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+                    }
+                    q.options = pairs.map(p => p.opt);
+                    const newIdx = pairs.findIndex(p => p.isCorrect);
+                    q.answer = letters[newIdx] || 'أ';
+                }
+            });
+            state.models.B = cloned;
+            switchModel('B');
+            saveState();
+        }
+
+        function updateScoreBar() {
+            const list = state.models[state.activeModel];
+            const total = list.reduce((sum, q) => sum + (Number(q.score) || 0), 0);
+            scoreStatus.textContent = `مجموع الدرجات (${state.activeModel}): ${total}`;
+            scoreStatus.classList.toggle('warn', total === 0);
+        }
+
+        function renderEditorList() {
+            const list = state.models[state.activeModel];
+            questionsEditorList.innerHTML = list.map((q, idx) => `
+                <div class="q-card-editor">
+                    <div class="q-card-head">
+                        <span>#${idx + 1} (${q.type.toUpperCase()})</span>
+                        <button type="button" class="btn btn-danger" onclick="removeQuestion(${idx})">حذف</button>
+                    </div>
+                    <div class="field-grid">
+                        <input value="${q.title}" oninput="updateQuestion(${idx}, 'title', this.value)">
+                        <input type="number" min="0" value="${q.score}" oninput="updateQuestion(${idx}, 'score', Number(this.value))">
+                    </div>
+                    <div class="field"><textarea rows="2" oninput="updateQuestion(${idx}, 'text', this.value)">${q.text}</textarea></div>
+                    <div class="field"><label>الإجابة النموذجية</label><input value="${q.answer || ''}" oninput="updateQuestion(${idx}, 'answer', this.value)"></div>
+                </div>
+            `).join('');
+            updateScoreBar();
+        }
+
+        function renderPreview() {
+            const m = state.meta;
+            const list = state.models[state.activeModel];
+            const letters = ['أ', 'ب', 'ج', 'د'];
+
+            const questionsHtml = list.map(q => {
+                let body = `<div>${q.text}</div>`;
+                if (q.type === 'tf') {
+                    body = `<div class="tf-item"><span>${q.text}</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>`;
+                } else if (q.type === 'mcq') {
+                    const opts = (q.options || []).map((o, i) => `<div class="mcq-opt"><span class="bubble">${letters[i] || i + 1}</span>${o}</div>`).join('');
+                    body = `<div class="mcq-item"><div>${q.text}</div><div class="mcq-options">${opts}</div></div>`;
+                } else if (q.type === 'geo') {
+                    body = `<div>${q.text}</div>${buildComplexGeoSVG(q.shape)}`;
+                } else {
+                    const lines = Array.from({ length: q.lines || 2 }).map(() => '<div class="answer-line"></div>').join('');
+                    body = `<div>${q.text}</div>${lines}`;
+                }
+
+                return `
+                    <div class="question-block">
+                        <div class="q-header"><span>${q.title}</span><span>(${q.score} درجات)</span></div>
+                        <div class="q-body">${body}</div>
+                    </div>`;
+            }).join('');
+
+            paperPreview.innerHTML = `
+                <article class="page">
+                    <span class="omr-corner tl"></span><span class="omr-corner tr"></span>
+                    <span class="omr-corner bl"></span><span class="omr-corner br"></span>
+                    <div class="edge-signature">محرر الرَّقيم التربوي ® برمجة وتطوير / سهيل الهزبري</div>
+                    <div class="watermark-layer">${state.watermark ? `<img src="${state.watermark}" alt="علامة مائية">` : ''}</div>
+
+                    <div class="content-layer">
+                        <div class="header">
+                            <div class="header-text">الجمهورية اليمنية<br>وزارة التربية والتعليم<br>${m.gov}<br>${m.district}</div>
+                            <div class="logo-frame">
+                                <svg width="78" height="70"><use href="#ico-raqeem"></use></svg>
+                                ${state.mainLogo ? `<img src="${state.mainLogo}" style="display:block;position:absolute;" alt="شعار">` : ''}
+                            </div>
+                            <div class="header-text left-col">${m.school}<br>${m.control}<br>العام: ${m.year}<br>النموذج: (${state.activeModel})</div>
+                        </div>
+
+                        <div class="exam-title-bar">${m.title} — النموذج (${state.activeModel})</div>
+                        <div class="meta-grid">
+                            <div>المادة: ${m.subject}</div>
+                            <div>الصف: ${m.grade}</div>
+                            <div>الزمن: ${m.duration}</div>
+                            <div>النموذج: ${state.activeModel}</div>
+                        </div>
+                        <div class="student-info">
+                            <div>اسم الطالب: ..............................................</div>
+                            <div>رقم الجلوس: ...................</div>
+                            <div>الشعبة: ..........</div>
+                        </div>
+                        <div class="anti-cheat-banner">⚠️ تنبيه: التزم الهدوء والاعتماد على النفس؛ أي تشابه غير مبرر يخضع للمراجعة الآلية.</div>
+                        ${questionsHtml}
+                    </div>
+
+                    <footer class="footer">
+                        <div class="signatures">
+                            <div>أستاذ المادة<span>${m.teacher}</span></div>
+                            <div>رئيس الكنترول<span>${m.control}</span></div>
+                            <div>مدير المدرسة<span>${m.principal}</span></div>
+                        </div>
+                        <div class="footer-note">محرر الرَّقيم التربوي ® | برمجة وتطوير: المهندس سهيل الهزبري</div>
+                    </footer>
+                </article>`;
+        }
+
+        function renderAnswerKey() {
+            const list = state.models[state.activeModel];
+            answerKeyBox.innerHTML = list.map((q, i) =>
+                `<div><strong>${i + 1}.</strong> ${q.title} — <span style="color:#38bdf8;">${q.answer || 'غير محدد'}</span></div>`
+            ).join('');
+        }
+
+        function loadImage(event, target) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                state[target] = e.target.result;
+                renderPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function exportRaqJson() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Raqeem_Exam_Model_${state.activeModel}.raq.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importRaqJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.meta) Object.assign(state.meta, data.meta);
+                    if (data.models?.A && data.models?.B) state.models = data.models;
+                    saveState();
+                    hydrateInputs();
+                    renderEditorList();
+                    renderPreview();
+                    renderAnswerKey();
+                } catch (_) {}
+            };
+            reader.readAsText(file);
+        }
+
+        async function exportColorLockedPDF() {
+            const page = document.querySelector('.page');
+            if (!page || !window.jspdf || !window.html2canvas) return window.print();
+
+            const prevScale = page.style.transform;
+            page.style.transform = 'scale(1)';
+            pdfBtn.disabled = true;
+
+            try {
+                const canvas = await html2canvas(page, { scale: 1.5, useCORS: true, backgroundColor: '#FFFFFF' });
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+                pdf.addImage(canvas.toDataURL('image/jpeg', 0.78), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+
+                const primary = getComputedStyle(document.body).getPropertyValue('--primary').trim();
+                const [r, g, b] = hexToRgb(primary);
+                pdf.setDrawColor(r, g, b);
+                pdf.setLineWidth(0.35);
+                pdf.rect(2, 2, 206, 293);
+                pdf.save(`Raqeem_Exam_${state.activeModel}.pdf`);
+            } finally {
+                page.style.transform = prevScale;
+                pdfBtn.disabled = false;
+            }
+        }
+
+        loadState();
+        hydrateInputs();
+        renderEditorList();
+        renderPreview();
+        renderAnswerKey();
+    </script>
+</body>
+</html>

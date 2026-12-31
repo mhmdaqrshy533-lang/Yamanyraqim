@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان اللغة العربية - مدرسة اليرموك النموذجية (النموذج أ / ب) | محرر الرقيم التربوي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 0mm;
+        }
+
+        :root {
+            --primary: #0F172A;
+            --secondary: #0D47A1;
+            --accent: #FFB300;
+            --bg-light: #F1F5F9;
+            --page-bg: #FFFFFF;
+            --header-grad: linear-gradient(135deg, #0F172A 0%, #0D47A1 100%);
+            --q-radius: 6px;
+            --q-border: 1.2px solid #334155;
+            --q-header-border-r: 5px solid #FFB300;
+            --q-header-border-b: none;
+            --q-header-bg: #0F172A;
+            --q-header-color: #FFFFFF;
+            --bubble-radius: 50%;
+            --title-radius: 6px;
+            --main-font: 'Cairo', 'Amiri', sans-serif;
+        }
+
+        /* ==================== تعريف القوالب العشرة ==================== */
+        body.theme-royal { --primary: #0F172A; --secondary: #0D47A1; --accent: #FFB300; --bg-light: #F1F5F9; --page-bg: #FFFFFF; --header-grad: linear-gradient(135deg, #0F172A 0%, #0D47A1 100%); --q-radius: 6px; --q-border: 1.2px solid #334155; --q-header-border-r: 5px solid #FFB300; --q-header-border-b: none; --q-header-bg: #0F172A; --q-header-color: #FFFFFF; --bubble-radius: 50%; --title-radius: 6px; }
+        body.theme-emerald { --primary: #064E3B; --secondary: #047857; --accent: #D97706; --bg-light: #ECFDF5; --page-bg: #FFFFFF; --header-grad: linear-gradient(135deg, #064E3B 0%, #10B981 100%); --q-radius: 12px; --q-border: 1.5px solid #065F46; --q-header-border-r: 8px solid #D97706; --q-header-border-b: 1px solid #064E3B; --q-header-bg: #D1FAE5; --q-header-color: #064E3B; --bubble-radius: 30%; --title-radius: 20px; }
+        body.theme-crimson { --primary: #7F1D1D; --secondary: #991B1B; --accent: #CA8A04; --bg-light: #FEF2F2; --page-bg: #FFFFFF; --header-grad: linear-gradient(90deg, #450A0A 0%, #7F1D1D 50%, #991B1B 100%); --q-radius: 0px; --q-border: 1.5px solid #7F1D1D; --q-header-border-r: 0px; --q-header-border-b: 3px solid #CA8A04; --q-header-bg: #7F1D1D; --q-header-color: #FFFFFF; --bubble-radius: 4px; --title-radius: 0px; }
+        body.theme-cyber { --primary: #09090B; --secondary: #0891B2; --accent: #06B6D4; --bg-light: #ECFEFF; --page-bg: #FFFFFF; --header-grad: linear-gradient(120deg, #09090B 0%, #164E63 100%); --q-radius: 2px; --q-border: 2px solid #09090B; --q-header-border-r: 10px solid #06B6D4; --q-header-border-b: 1px solid #06B6D4; --q-header-bg: #18181B; --q-header-color: #22D3EE; --bubble-radius: 0%; --title-radius: 2px; }
+        body.theme-imperial { --primary: #3B0764; --secondary: #6B21A8; --accent: #C084FC; --bg-light: #FAF5FF; --page-bg: #FFFFFF; --header-grad: linear-gradient(135deg, #3B0764 0%, #7E22CE 100%); --q-radius: 10px; --q-border: 1.5px solid #7E22CE; --q-header-border-r: 0px; --q-header-border-b: 2px dashed #3B0764; --q-header-bg: #F3E8FF; --q-header-color: #3B0764; --bubble-radius: 50%; --title-radius: 12px; }
+        body.theme-teal { --primary: #134E4A; --secondary: #0F766E; --accent: #14B8A6; --bg-light: #F0FDFA; --page-bg: #FFFFFF; --header-grad: linear-gradient(135deg, #115E59 0%, #0D9488 100%); --q-radius: 14px 2px 14px 2px; --q-border: 1.5px solid #0F766E; --q-header-border-r: 6px solid #14B8A6; --q-header-border-b: none; --q-header-bg: #134E4A; --q-header-color: #FFFFFF; --bubble-radius: 50%; --title-radius: 14px 2px 14px 2px; }
+        body.theme-bronze { --primary: #451A03; --secondary: #78350F; --accent: #B45309; --bg-light: #FFFBEB; --page-bg: #FFFDF7; --header-grad: linear-gradient(135deg, #451A03 0%, #92400E 100%); --q-radius: 4px; --q-border: 1.5px double #78350F; --q-header-border-r: 4px solid #B45309; --q-header-border-b: 2px double #78350F; --q-header-bg: #FEF3C7; --q-header-color: #451A03; --bubble-radius: 50%; --title-radius: 4px; }
+        body.theme-graphite { --primary: #111827; --secondary: #374151; --accent: #000000; --bg-light: #F3F4F6; --page-bg: #FFFFFF; --header-grad: linear-gradient(135deg, #111827 0%, #374151 100%); --q-radius: 0px; --q-border: 2px solid #000000; --q-header-border-r: 8px solid #000000; --q-header-border-b: 1.5px solid #000000; --q-header-bg: #E5E7EB; --q-header-color: #000000; --bubble-radius: 50%; --title-radius: 0px; }
+        body.theme-sunset { --primary: #1E293B; --secondary: #C2410C; --accent: #EA580C; --bg-light: #FFF7ED; --page-bg: #FFFFFF; --header-grad: linear-gradient(135deg, #1E293B 0%, #C2410C 100%); --q-radius: 8px; --q-border: 1.5px solid #1E293B; --q-header-border-r: 6px solid #EA580C; --q-header-border-b: none; --q-header-bg: #1E293B; --q-header-color: #FFEDD5; --bubble-radius: 25%; --title-radius: 30px; }
+        body.theme-sky { --primary: #0C4A6E; --secondary: #0284C7; --accent: #38BDF8; --bg-light: #F0F9FF; --page-bg: #FFFFFF; --header-grad: linear-gradient(135deg, #0369A1 0%, #0284C7 100%); --q-radius: 10px; --q-border: 1.2px solid #BAE6FD; --q-header-border-r: 0px; --q-header-border-b: 2px solid #0284C7; --q-header-bg: #E0F2FE; --q-header-color: #0C4A6E; --bubble-radius: 50%; --title-radius: 10px; }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1e293b;
+            font-family: var(--main-font);
+            color: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .control-panel {
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--accent);
+            padding: 10px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .model-switch {
+            display: inline-flex;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .model-btn {
+            background: transparent;
+            color: #e2e8f0;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .model-btn.active {
+            background: #14B8A6;
+            color: #042f2e;
+            box-shadow: 0 0 12px rgba(20, 184, 166, 0.45);
+        }
+
+        body.model-a-active .model-btn[data-model="A"] {
+            background: #FFB300;
+            color: #000000;
+            box-shadow: 0 0 12px rgba(255, 179, 0, 0.45);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.08);
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+            font-size: 12.5px;
+        }
+
+        .control-panel label { cursor: pointer; font-weight: 700; color: #FFB300; }
+        .control-panel input[type="file"] { display: none; }
+
+        .theme-select {
+            background: #0F172A; color: #FFFFFF; border: 1.5px solid #FFB300;
+            border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 12.5px;
+            font-weight: 700; cursor: pointer; outline: none;
+        }
+
+        .btn {
+            background: #FFB300; color: #000; border: none; padding: 7px 13px;
+            border-radius: 6px; font-family: inherit; font-weight: 900; font-size: 12.5px;
+            cursor: pointer;
+        }
+
+        .btn-pdf { background: #14B8A6; color: #042f2e; }
+        .btn-tool { background: #38BDF8; color: #082f49; }
+        .btn-ghost { background: #E2E8F0; color: #0F172A; }
+
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .exam-model { display: none; width: 100%; }
+        .exam-model.active { display: flex; flex-direction: column; align-items: center; }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            height: auto;
+            background-color: var(--page-bg) !important;
+            margin: 18px auto;
+            padding: 9mm 16mm 9mm 16mm;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            isolation: isolate;
+        }
+
+        .edge-signature {
+            position: absolute;
+            top: 50%;
+            right: 6mm;
+            transform: translate(50%, -50%) rotate(90deg);
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.2px;
+            color: rgba(15, 23, 42, 0.26) !important;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 10;
+            user-select: none;
+        }
+
+        .edge-signature.left {
+            right: auto;
+            left: 6mm;
+            transform: translate(-50%, -50%) rotate(-90deg);
+        }
+
+        .watermark-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 290px;
+            height: 290px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .watermark-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            opacity: 0.12 !important;
+            filter: grayscale(100%) contrast(130%);
+        }
+
+        .content-layer { position: relative; z-index: 5; width: 100%; }
+
+        .header {
+            display: grid;
+            grid-template-columns: 1fr 116px 1fr;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 4px;
+            margin-bottom: 5px;
+        }
+
+        .header-text { font-size: 11px; font-weight: 700; line-height: 1.35; color: var(--primary); }
+        .header-text.left-col { text-align: left; }
+
+        .logo-box { display: flex; align-items: center; justify-content: center; }
+        .logo-box img {
+            width: 98px;
+            height: 82px;
+            object-fit: contain;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            background: transparent;
+        }
+        .logo-placeholder {
+            width: 96px;
+            height: 78px;
+            border: 1.5px dashed var(--secondary);
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            text-align: center;
+            color: var(--secondary);
+            font-weight: 700;
+            background: transparent;
+        }
+
+        .exam-title-bar {
+            background-color: var(--primary) !important;
+            background-image: var(--header-grad) !important;
+            color: #ffffff !important;
+            text-align: center;
+            padding: 4px;
+            border-radius: var(--title-radius);
+            margin-bottom: 5px;
+            border-bottom: 2.5px solid var(--accent);
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            background-color: var(--bg-light) !important;
+            border: 1.2px solid var(--primary);
+            padding: 3.5px 8px;
+            border-radius: var(--q-radius);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4.5px;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 8px;
+            border: 1.2px dashed var(--secondary);
+            padding: 3.5px 8px;
+            border-radius: var(--q-radius);
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4.5px;
+            background-color: rgba(255,255,255,0.75);
+        }
+
+        .anti-cheat-banner {
+            background-color: #fef2f2 !important;
+            border: 1.2px solid #991b1b !important;
+            border-right: 5px solid #991b1b !important;
+            color: #7f1d1d !important;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: 800;
+            border-radius: 4px;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .bismillah-note {
+            text-align: center;
+            font-weight: 800;
+            font-size: 12px;
+            color: var(--primary);
+            margin-bottom: 4.5px;
+            text-decoration: underline;
+            text-decoration-color: var(--accent);
+            text-underline-offset: 3px;
+        }
+
+        .question-block {
+            margin-bottom: 5px;
+            border: var(--q-border);
+            border-radius: var(--q-radius);
+            overflow: hidden;
+            background-color: transparent !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .q-header {
+            background-color: var(--q-header-bg) !important;
+            color: var(--q-header-color) !important;
+            padding: 2.5px 8px;
+            font-size: 11.2px;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-right: var(--q-header-border-r);
+            border-bottom: var(--q-header-border-b);
+        }
+
+        .q-body {
+            padding: 4px 8px;
+            font-size: 11.2px;
+            line-height: 1.38;
+            font-weight: 700;
+            background-color: rgba(255,255,255,0.55);
+        }
+
+        .tf-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1px 0;
+            border-bottom: 1px dotted #cbd5e1;
+        }
+        .tf-item:last-child { border-bottom: none; }
+
+        .bubbles-tf { display: flex; gap: 5px; flex-shrink: 0; margin-right: 8px; }
+        .bubble {
+            width: 17px; height: 17px; border: 1.4px solid var(--primary);
+            border-radius: var(--bubble-radius); display: inline-flex;
+            align-items: center; justify-content: center; font-size: 9.5px;
+            font-weight: 900; color: var(--primary); background-color: #fff !important;
+        }
+
+        .mcq-item { margin-bottom: 2.5px; padding-bottom: 2px; border-bottom: 1px dotted #cbd5e1; }
+        .mcq-item:last-child { border-bottom: none; margin-bottom: 0; }
+
+        .mcq-options {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 4px; margin-top: 1px; padding-right: 8px;
+        }
+        .mcq-opt { display: flex; align-items: center; gap: 3.5px; font-size: 10.8px; }
+        .mcq-opt .bubble { width: 15px; height: 15px; font-size: 9px; }
+
+        .answer-line { border-bottom: 1.2px dotted #475569; height: 13px; width: 100%; margin-top: 1px; }
+        .sub-q { margin-top: 2px; font-weight: 800; color: var(--secondary); font-size: 10.8px; }
+
+        .renaissance-banner {
+            text-align: center;
+            margin-top: 14px;
+            font-weight: 800;
+            font-size: 12px;
+            line-height: 1.65;
+            color: var(--primary);
+            border: 2px dashed var(--accent);
+            padding: 9px 12px;
+            border-radius: var(--q-radius);
+            background-color: rgba(255, 255, 255, 0.82);
+        }
+
+        .footer {
+            position: relative;
+            z-index: 5;
+            border-top: 2px solid var(--primary);
+            padding-top: 4px;
+            margin-top: 4px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .signatures {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            text-align: center; font-size: 10.5px; font-weight: 800; color: var(--primary);
+        }
+        .signatures span { display: block; color: var(--secondary); margin-top: 1px; font-size: 11px; }
+
+        .footer-note {
+            text-align: center; font-size: 10px; font-weight: 800; margin-top: 3px;
+            color: var(--primary) !important; background-color: var(--bg-light) !important;
+            padding: 2px; border-radius: 4px; border: 1px solid var(--secondary);
+        }
+
+        .editable { outline: none; border-radius: 3px; }
+        .editable:hover { background: rgba(255, 179, 0, 0.15); }
+
+        @media print {
+            html, body {
+                width: 210mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            .control-panel { display: none !important; }
+            .exam-model:not(.active) { display: none !important; }
+            .page {
+                margin: 0 !important;
+                box-shadow: none !important;
+                width: 210mm !important;
+                height: 296mm !important;
+                min-height: 296mm !important;
+                max-height: 296mm !important;
+                padding: 7.5mm 15mm 7.5mm 15mm !important;
+                zoom: 0.96;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                page-break-after: always !important;
+                break-after: page !important;
+            }
+            .page:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            .edge-signature {
+                font-size: 12px !important;
+                color: rgba(15, 23, 42, 0.25) !important;
+                display: block !important;
+            }
+            .watermark-container img { opacity: 0.12 !important; }
+            .editable:hover { background: transparent !important; }
+        }
+    </style>
+</head>
+<body class="theme-royal model-a-active">
+
+    <div class="control-panel">
+        <div class="model-switch">
+            <button type="button" class="model-btn active" data-model="A" onclick="switchModel('A')">النموذج (أ) - ملكي</button>
+            <button type="button" class="model-btn" data-model="B" onclick="switchModel('B')">النموذج (ب) - فيروزي بحري</button>
+        </div>
+
+        <div class="control-group">
+            <span>🔀 ترتيب الأسئلة:</span>
+            <select id="reorderScope" class="theme-select">
+                <option value="active">النموذج النشط</option>
+                <option value="both">النموذجين (أ + ب)</option>
+            </select>
+            <button type="button" class="btn btn-tool" onclick="reorderQuestions('shuffle')">خلط عشوائي</button>
+            <button type="button" class="btn btn-tool" onclick="reorderQuestions('reverse')">عكس الترتيب</button>
+            <button type="button" class="btn btn-ghost" onclick="reorderQuestions('reset')">استعادة الأصلي</button>
+        </div>
+
+        <div class="control-group">
+            <span>🎨 القالب:</span>
+            <select id="themeSelector" class="theme-select" onchange="changeTheme(this.value)">
+                <option value="theme-royal">1. الملكي الكلاسيكي (كحلي + ذهبي)</option>
+                <option value="theme-emerald">2. الزمردي الأكاديمي (أخضر + نحاسي)</option>
+                <option value="theme-crimson">3. العنابي الرسمي (خمري + ذهبي)</option>
+                <option value="theme-cyber">4. السايبر المستقبلي (أسود + نيون سماوي)</option>
+                <option value="theme-imperial">5. البنفسجي الإمبراطوري (مخملي ناعم)</option>
+                <option value="theme-teal" selected>6. الفيروزي البحري (زوايا متقاطعة)</option>
+                <option value="theme-bronze">7. النحاسي الكلاسيكي (طابع مخطوطة)</option>
+                <option value="theme-graphite">8. القرافيت المطفي (أفضل للأبيض والأسود)</option>
+                <option value="theme-sunset">9. الغروب الهندسي (برتقالي + كحلي)</option>
+                <option value="theme-sky">10. الأزرق السماوي المودرن (بطاقات)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <span>📦 ضغط PDF:</span>
+            <select id="pdfQuality" class="theme-select">
+                <option value="light">خفيف جداً (0.62)</option>
+                <option value="balanced" selected>متوازن (0.74)</option>
+                <option value="sharp">واضح (0.85)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <span>🖋️ خط مخصص:</span>
+            <label for="fontUpload">استيراد خط</label>
+            <input type="file" id="fontUpload" accept=".ttf,.otf,.woff,.woff2">
+        </div>
+        <div class="control-group">
+            <span>🏫 شعار المدرسة:</span>
+            <label for="mainLogoUpload">رفع شعار رئيسي</label>
+            <input type="file" id="mainLogoUpload" accept="image/*">
+        </div>
+        <div class="control-group">
+            <span>💧 علامة مائية:</span>
+            <label for="watermarkUpload">رفع شعار فرعي</label>
+            <input type="file" id="watermarkUpload" accept="image/*">
+        </div>
+        <button id="pdfBtn" type="button" class="btn btn-pdf" onclick="exportColorLockedPDF()">📄 تصدير PDF خفيف (ألوان)</button>
+        <button type="button" class="btn" onclick="window.print()">🖨️ طباعة / PDF</button>
+    </div>
+
+    <!-- ==================== النموذج (أ) ==================== -->
+    <div id="modelA" class="exam-model active">
+        <div class="page">
+            <div class="edge-signature left">محرر الرَّقيم التربوي ® برمجة وتطوير / سهيل الهزبري</div>
+            <div class="watermark-container"><img class="watermark-target" src="" style="display:none;" alt="علامة مائية"></div>
+
+            <div class="content-layer">
+                <div class="header">
+                    <div class="header-text editable" contenteditable="true">
+                        الجمهورية اليمنية<br>وزارة التربية والتعليم والبحث العلمي<br>مكتب التربية والتعليم محافظة تعز<br>إدارة التربية والتعليم مديرية شرعب الرونة
+                    </div>
+                    <div class="logo-box">
+                        <div class="logo-placeholder main-logo-placeholder">شعار المدرسة</div>
+                        <img class="main-logo-target" src="" style="display:none;" alt="شعار المدرسة">
+                    </div>
+                    <div class="header-text left-col editable" contenteditable="true">
+                        مدرسة اليرموك النموذجية<br>لجنة النظام والمراقبة (الكنترول)<br>العام الدراسي: 2027/2026<br>النموذج: ( أ )
+                    </div>
+                </div>
+
+                <div class="exam-title-bar editable" contenteditable="true">امتحان نهاية العام الدراسي 2025-2026م</div>
+                <div class="meta-grid editable" contenteditable="true">
+                    <div>المادة: اللغة العربية</div><div>الصف: الثاني الثانوي</div><div>الزمن: ثلاث ساعات</div><div>الفترة: الصباحية</div>
+                </div>
+                <div class="student-info">
+                    <div>اسم الطالب: .........................................................</div><div>رقم الجلوس: .....................</div><div>الشعبة: ............</div>
+                </div>
+                <div class="anti-cheat-banner">⚠️ تنبيه هام: سيتم تعقب الإجابات المتشابهة بالنظام الآلي وتصنيف الغش إلكترونياً؛ التزم الهدوء والاعتماد على النفس.</div>
+                <div class="bismillah-note">أجب مستعيناً بالله عن جميع الأسئلة التالية:</div>
+
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الأول: ظلل الدائرة (ص) أمام العبارة الصحيحة، والدائرة (خ) أمام العبارة الخاطئة فيما يأتي:</span><span>(5 درجات)</span></div>
+                    <div class="q-body editable" contenteditable="true">
+                        <div class="tf-item"><span>1. لا يكن أهلك أشقى الناس بك، نوع الأسلوب أمر.</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                        <div class="tf-item"><span>2. بئس الطعام الحرام «المخصوص بالذم هو الطعام».</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                        <div class="tf-item"><span>3. ما أدرك بالحواس ولم يؤخذ من غيره فهو اسم ذات.</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                        <div class="tf-item"><span>4. اسم الفاعل من سعى «ساعي».</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                        <div class="tf-item"><span>5. كاتب رسالة الغفران هو أبو العلاء المعري.</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الثاني: اختر الإجابة الصحيحة بتظليل الدائرة المناسبة:</span><span>(5 درجات)</span></div>
+                    <div class="q-body editable" contenteditable="true">
+                        <div class="mcq-item"><div>1- اسم المفعول من بنى ............</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> مبنا</div><div class="mcq-opt"><span class="bubble">ب</span> باني</div><div class="mcq-opt"><span class="bubble">ج</span> مبني</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                        <div class="mcq-item"><div>2- مصدر تفانى ........</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> متفاني</div><div class="mcq-opt"><span class="bubble">ب</span> تفانياً</div><div class="mcq-opt"><span class="bubble">ج</span> تفني</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                        <div class="mcq-item"><div>3- كيفما اسم شرط للـ.........</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> الحال</div><div class="mcq-opt"><span class="bubble">ب</span> الزمان</div><div class="mcq-opt"><span class="bubble">ج</span> المكان</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                        <div class="mcq-item"><div>4- الكنز الذي يملكه الإنسان ورأس ماله الأثمن في هذه الحياة.........</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> الوقت</div><div class="mcq-opt"><span class="bubble">ب</span> الزراعه</div><div class="mcq-opt"><span class="bubble">ج</span> الصناعة</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                        <div class="mcq-item"><div>5- اللهم بارك لأمتي في.........</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> مالها</div><div class="mcq-opt"><span class="bubble">ب</span> ولدها</div><div class="mcq-opt"><span class="bubble">ج</span> بكورها</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الثالث:</span><span>(درجة واحدة)</span></div>
+                    <div class="q-body editable" contenteditable="true">يمتاز الوقت بثلاث خصائص عظيمة اذكرها .<div class="answer-line"></div></div>
+                </div>
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الرابع:</span><span>(درجة واحدة)</span></div>
+                    <div class="q-body editable" contenteditable="true">ما العلاقة بين النهضة واستغلال الوقت ؟<div class="answer-line"></div></div>
+                </div>
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الخامس:</span><span>(3 درجات)</span></div>
+                    <div class="q-body editable" contenteditable="true">
+                        أكمل: على قدر أهل العزم ....................................................................
+                        <div class="sub-q">أ- من القائل؟ <span class="answer-line" style="display:inline-block;width:65%;height:11px;"></span></div>
+                        <div class="sub-q">ب- علام يدل التقديم والتأخير في قوله على قدر أهل العزم ؟</div>
+                        <div class="answer-line"></div>
+                    </div>
+                </div>
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال السادس:</span></div>
+                    <div class="q-body editable" contenteditable="true">
+                        أكمل: سيذكرني قومي ....................................................................
+                        <div class="sub-q">أ- من القائل؟ <span class="answer-line" style="display:inline-block;width:65%;height:11px;"></span></div>
+                        <div class="sub-q">ب- بم توحي كلمات البيت؟</div>
+                        <div class="answer-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div class="signatures">
+                    <div>أستاذ المادة<span>الأستاذ القدير / عبدالقوي الهزبري</span></div>
+                    <div>رئيس الكنترول<span>...........</span></div>
+                    <div>مدير المدرسة<span>أ / محمد عبدالمغني</span></div>
+                </div>
+                <div class="footer-note">للأسئلة بقية في الورقة الثانية &gt;&gt;&gt; (النموذج أ - صفحة 1 من 2)</div>
+            </div>
+        </div>
+
+        <div class="page">
+            <div class="edge-signature left">محرر الرَّقيم التربوي ® برمجة وتطوير / سهيل الهزبري</div>
+            <div class="watermark-container"><img class="watermark-target" src="" style="display:none;" alt="علامة مائية"></div>
+
+            <div class="content-layer">
+                <div class="meta-grid editable" contenteditable="true" style="margin-bottom: 10px;">
+                    <div>تابع الامتحان: اللغة العربية</div><div>الصف: الثاني الثانوي</div><div>المدرسة: اليرموك النموذجية</div><div>النموذج أ ( 2 من 2 )</div>
+                </div>
+                <div class="question-block"><div class="q-header"><span>السؤال السابع:</span></div><div class="q-body editable" contenteditable="true"><div style="text-align:center;font-weight:800;color:var(--primary);margin:3px 0;">« اسمية طلبية وبجامد وبما ولن وبقد وبالتسويف »</div>علام يدل هذا البيت ؟<div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="question-block"><div class="q-header"><span>السؤال الثامن:</span><span>(درجة واحدة)</span></div><div class="q-body editable" contenteditable="true">إن شاء الله بإنشاء السدود نحافظ على ثروتنا المائية ، لماذا فصلت إن شاء الأولى ووصلت إنشاء الثانية ؟<div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="question-block"><div class="q-header"><span>السؤال التاسع:</span></div><div class="q-body editable" contenteditable="true">يبذل الأعداء جهوداً لمنع الاكتفاء الذاتي . لتحويل الجملة إلى مبنية للمجهول نقول :<div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="question-block"><div class="q-header"><span>السؤال العاشر:</span></div><div class="q-body editable" contenteditable="true">صحح الأخطاء الإملائية الآتية فيما تحته خط .<br><u>ان</u> الزراعه مهنتنا ستئدي للنهوظ بلوطن .<div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="question-block"><div class="q-header"><span>السؤال الحادي عشر:</span></div><div class="q-body editable" contenteditable="true">اعرب الجملة : <strong>قم للمعلم .</strong><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="renaissance-banner">أنتم لستم مجرد طلاب يؤدون ورقة امتحان، بل أنتم جيل النهضة وصنّاع الغد المشرق؛ فكل حرف تكتبونه اليوم بصدق وعزم هو لبنة في صرح وطنكم، وكل فكرة تنيرونها بعقولكم هي قبس يرفع راية العلم والمعرفة في مدرسة اليرموك النموذجية، فامضوا واثقين بأن المستقبل لمن يتقن ويبني.</div>
+            </div>
+
+            <div class="footer">
+                <div class="signatures">
+                    <div>أستاذ المادة<span>الأستاذ القدير / عبدالقوي الهزبري</span></div>
+                    <div>رئيس الكنترول<span>...............</span></div>
+                    <div>مدير المدرسة<span>أ / محمد عبدالمغني</span></div>
+                </div>
+                <div class="footer-note">تم التصميم والإخراج بواسطة: محرر الرَّقيم التربوي ® | برمجة وتطوير: سهيل الهزبري (النموذج أ - صفحة 2 من 2)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== النموذج (ب) ==================== -->
+    <div id="modelB" class="exam-model">
+        <div class="page">
+            <div class="edge-signature left">محرر الرَّقيم التربوي ® برمجة وتطوير / سهيل الهزبري</div>
+            <div class="watermark-container"><img class="watermark-target" src="" style="display:none;" alt="علامة مائية"></div>
+
+            <div class="content-layer">
+                <div class="header">
+                    <div class="header-text editable" contenteditable="true">
+                        الجمهورية اليمنية<br>وزارة التربية والتعليم والبحث العلمي<br>مكتب التربية والتعليم محافظة تعز<br>إدارة التربية والتعليم مديرية شرعب الرونة
+                    </div>
+                    <div class="logo-box">
+                        <div class="logo-placeholder main-logo-placeholder">شعار المدرسة</div>
+                        <img class="main-logo-target" src="" style="display:none;" alt="شعار المدرسة">
+                    </div>
+                    <div class="header-text left-col editable" contenteditable="true">
+                        مدرسة اليرموك النموذجية<br>لجنة النظام والمراقبة (الكنترول)<br>العام الدراسي: 2025 - 2026م<br>النموذج: ( ب )
+                    </div>
+                </div>
+
+                <div class="exam-title-bar editable" contenteditable="true">امتحان نهاية العام الدراسي 2025-2026م (النموذج ب)</div>
+                <div class="meta-grid editable" contenteditable="true">
+                    <div>المادة: اللغة العربية</div><div>الصف: الثاني الثانوي</div><div>الزمن: ثلاث ساعات</div><div>الفترة: الصباحية</div>
+                </div>
+                <div class="student-info">
+                    <div>اسم الطالب: .........................................................</div><div>رقم الجلوس: .....................</div><div>الشعبة: ............</div>
+                </div>
+                <div class="anti-cheat-banner">⚠️ تنبيه هام: سيتم تعقب الإجابات المتشابهة بالنظام الآلي وتصنيف الغش إلكترونياً؛ التزم الهدوء والاعتماد على النفس.</div>
+                <div class="bismillah-note">أجب مستعيناً بالله عن جميع الأسئلة التالية (مع مراعاة اختلاف الترتيب في النموذج ب):</div>
+
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الأول: اختر الإجابة الصحيحة بتظليل الدائرة المناسبة:</span><span>(5 درجات)</span></div>
+                    <div class="q-body editable" contenteditable="true">
+                        <div class="mcq-item"><div>1- اللهم بارك لأمتي في.........</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> مالها</div><div class="mcq-opt"><span class="bubble">ب</span> ولدها</div><div class="mcq-opt"><span class="bubble">ج</span> بكورها</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                        <div class="mcq-item"><div>2- الكنز الذي يملكه الإنسان ورأس ماله الأثمن في هذه الحياة.........</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> الوقت</div><div class="mcq-opt"><span class="bubble">ب</span> الزراعه</div><div class="mcq-opt"><span class="bubble">ج</span> الصناعة</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                        <div class="mcq-item"><div>3- كيفما اسم شرط للـ.........</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> الحال</div><div class="mcq-opt"><span class="bubble">ب</span> الزمان</div><div class="mcq-opt"><span class="bubble">ج</span> المكان</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                        <div class="mcq-item"><div>4- مصدر تفانى ........</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> متفاني</div><div class="mcq-opt"><span class="bubble">ب</span> تفانياً</div><div class="mcq-opt"><span class="bubble">ج</span> تفني</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                        <div class="mcq-item"><div>5- اسم المفعول من بنى ............</div><div class="mcq-options"><div class="mcq-opt"><span class="bubble">أ</span> مبنا</div><div class="mcq-opt"><span class="bubble">ب</span> باني</div><div class="mcq-opt"><span class="bubble">ج</span> مبني</div><div class="mcq-opt"><span class="bubble">د</span> كل ما سبق</div></div></div>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الثاني: ظلل الدائرة (ص) أمام العبارة الصحيحة، والدائرة (خ) أمام العبارة الخاطئة فيما يأتي:</span><span>(5 درجات)</span></div>
+                    <div class="q-body editable" contenteditable="true">
+                        <div class="tf-item"><span>1. كاتب رسالة الغفران هو أبو العلاء المعري.</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                        <div class="tf-item"><span>2. اسم الفاعل من سعى «ساعي».</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                        <div class="tf-item"><span>3. ما أدرك بالحواس ولم يؤخذ من غيره فهو اسم ذات.</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                        <div class="tf-item"><span>4. بئس الطعام الحرام «المخصوص بالذم هو الطعام».</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                        <div class="tf-item"><span>5. لا يكن أهلك أشقى الناس بك، نوع الأسلوب أمر.</span><div class="bubbles-tf"><span class="bubble">ص</span><span class="bubble">خ</span></div></div>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الثالث:</span></div>
+                    <div class="q-body editable" contenteditable="true">
+                        أكمل: سيذكرني قومي ....................................................................
+                        <div class="sub-q">أ- من القائل؟ <span class="answer-line" style="display:inline-block;width:65%;height:11px;"></span></div>
+                        <div class="sub-q">ب- بم توحي كلمات البيت؟</div>
+                        <div class="answer-line"></div>
+                    </div>
+                </div>
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الرابع:</span><span>(3 درجات)</span></div>
+                    <div class="q-body editable" contenteditable="true">
+                        أكمل: على قدر أهل العزم ....................................................................
+                        <div class="sub-q">أ- من القائل؟ <span class="answer-line" style="display:inline-block;width:65%;height:11px;"></span></div>
+                        <div class="sub-q">ب- علام يدل التقديم والتأخير في قوله على قدر أهل العزم ؟</div>
+                        <div class="answer-line"></div>
+                    </div>
+                </div>
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال الخامس:</span><span>(درجة واحدة)</span></div>
+                    <div class="q-body editable" contenteditable="true">ما العلاقة بين النهضة واستغلال الوقت ؟<div class="answer-line"></div></div>
+                </div>
+                <div class="question-block">
+                    <div class="q-header"><span>السؤال السادس:</span><span>(درجة واحدة)</span></div>
+                    <div class="q-body editable" contenteditable="true">يمتاز الوقت بثلاث خصائص عظيمة اذكرها .<div class="answer-line"></div></div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div class="signatures">
+                    <div>أستاذ المادة<span>الأستاذ القدير / عبدالقوي الهزبري</span></div>
+                    <div>رئيس الكنترول<span>.............</span></div>
+                    <div>مدير المدرسة<span>أ / محمد عبدالمغني</span></div>
+                </div>
+                <div class="footer-note">للأسئلة بقية في الورقة الثانية &gt;&gt;&gt; (النموذج ب - صفحة 1 من 2)</div>
+            </div>
+        </div>
+
+        <div class="page">
+            <div class="edge-signature left">محرر الرَّقيم التربوي ® برمجة وتطوير / سهيل الهزبري</div>
+            <div class="watermark-container"><img class="watermark-target" src="" style="display:none;" alt="علامة مائية"></div>
+
+            <div class="content-layer">
+                <div class="meta-grid editable" contenteditable="true" style="margin-bottom: 10px;">
+                    <div>تابع الامتحان: اللغة العربية</div><div>الصف: الثاني الثانوي</div><div>المدرسة: اليرموك النموذجية</div><div>النموذج ب ( 2 من 2 )</div>
+                </div>
+                <div class="question-block"><div class="q-header"><span>السؤال السابع:</span></div><div class="q-body editable" contenteditable="true">اعرب الجملة : <strong>قم للمعلم .</strong><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="question-block"><div class="q-header"><span>السؤال الثامن:</span></div><div class="q-body editable" contenteditable="true">صحح الأخطاء الإملائية الآتية فيما تحته خط .<br><u>ان</u> الزراعه مهنتنا ستئدي للنهوظ بلوطن .<div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="question-block"><div class="q-header"><span>السؤال التاسع:</span></div><div class="q-body editable" contenteditable="true">يبذل الأعداء جهوداً لمنع الاكتفاء الذاتي . لتحويل الجملة إلى مبنية للمجهول نقول :<div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="question-block"><div class="q-header"><span>السؤال العاشر:</span><span>(درجة واحدة)</span></div><div class="q-body editable" contenteditable="true">إن شاء الله بإنشاء السدود نحافظ على ثروتنا المائية ، لماذا فصلت إن شاء الأولى ووصلت إنشاء الثانية ؟<div class="answer-line"></div><div class="answer-line"></div></div></div>
+                <div class="question-block"><div class="q-header"><span>السؤال الحادي عشر:</span></div><div class="q-body editable" contenteditable="true"><div style="text-align:center;font-weight:800;color:var(--primary);margin:3px 0;">« اسمية طلبية وبجامد وبما ولن وبقد وبالتسويف »</div>علام يدل هذا البيت ؟<div class="answer-line"></div><div class="answer-line"></div></div></div>
+
+                <div class="renaissance-banner">
+                    أنتم لستم مجرد طلاب يؤدون ورقة امتحان، بل أنتم جيل النهضة وصنّاع الغد المشرق؛ فكل حرف تكتبونه اليوم بصدق وعزم هو لبنة في صرح وطنكم، وكل فكرة تنيرونها بعقولكم هي قبس يرفع راية العلم والمعرفة في مدرسة اليرموك النموذجية، فامضوا واثقين بأن المستقبل لمن يتقن ويبني.
+                </div>
+            </div>
+
+            <div class="footer">
+                <div class="signatures">
+                    <div>أستاذ المادة<span>الأستاذ القدير / عبدالقوي الهزبري</span></div>
+                    <div>رئيس الكنترول<span>.............</span></div>
+                    <div>مدير المدرسة<span>أ / محمد عبدالمغني</span></div>
+                </div>
+                <div class="footer-note">تم التصميم والإخراج بواسطة: محرر الرَّقيم التربوي ® | برمجة وتطوير: سهيل الهزبري (النموذج ب - صفحة 2 من 2)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentModel = 'A';
+        const originalSnapshots = new Map();
+
+        function captureInitialSnapshots() {
+            document.querySelectorAll('.exam-model').forEach(modelEl => {
+                const containers = modelEl.querySelectorAll('.q-body');
+                containers.forEach((body, idx) => {
+                    const hasItems = body.querySelector('.tf-item, .mcq-item');
+                    if (hasItems) {
+                        const key = `${modelEl.id}_${idx}`;
+                        originalSnapshots.set(key, Array.from(body.children).map(node => node.cloneNode(true)));
+                    }
+                });
+            });
+        }
+
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function renumberBodyItems(body) {
+            const tfItems = body.querySelectorAll('.tf-item');
+            tfItems.forEach((item, index) => {
+                const label = item.querySelector('span');
+                if (label) {
+                    label.textContent = label.textContent.replace(/^\d+[\.\-–]\s*/, `${index + 1}. `);
+                }
+            });
+
+            const mcqItems = body.querySelectorAll('.mcq-item');
+            mcqItems.forEach((item, index) => {
+                const prompt = item.firstElementChild;
+                if (prompt) {
+                    prompt.textContent = prompt.textContent.replace(/^\d+[\.\-–]\s*/, `${index + 1}- `);
+                }
+            });
+        }
+
+        function reorderQuestions(mode) {
+            const scope = document.getElementById('reorderScope').value;
+            const targets = scope === 'both'
+                ? Array.from(document.querySelectorAll('.exam-model'))
+                : [document.querySelector('.exam-model.active')];
+
+            targets.forEach(modelEl => {
+                if (!modelEl) return;
+                const containers = modelEl.querySelectorAll('.q-body');
+                containers.forEach((body, idx) => {
+                    const items = Array.from(body.querySelectorAll('.tf-item, .mcq-item'));
+                    if (!items.length) return;
+
+                    const key = `${modelEl.id}_${idx}`;
+                    let ordered;
+
+                    if (mode === 'reset' && originalSnapshots.has(key)) {
+                        ordered = originalSnapshots.get(key).map(node => node.cloneNode(true));
+                    } else if (mode === 'reverse') {
+                        ordered = items.slice().reverse();
+                    } else {
+                        ordered = shuffleArray(items);
+                    }
+
+                    body.innerHTML = '';
+                    ordered.forEach(node => body.appendChild(node));
+                    renumberBodyItems(body);
+                });
+            });
+        }
+
+        function changeTheme(themeClass) {
+            document.body.classList.remove(
+                'theme-royal', 'theme-emerald', 'theme-crimson', 'theme-cyber',
+                'theme-imperial', 'theme-teal', 'theme-bronze', 'theme-graphite',
+                'theme-sunset', 'theme-sky'
+            );
+            document.body.classList.add(themeClass);
+            document.getElementById('themeSelector').value = themeClass;
+        }
+
+        function switchModel(model) {
+            currentModel = model;
+            const modelA = document.getElementById('modelA');
+            const modelB = document.getElementById('modelB');
+            const btns = document.querySelectorAll('.model-btn');
+
+            btns.forEach(btn => btn.classList.toggle('active', btn.dataset.model === model));
+
+            if (model === 'B') {
+                modelA.classList.remove('active');
+                modelB.classList.add('active');
+                document.body.classList.remove('model-a-active');
+                changeTheme('theme-teal');
+            } else {
+                modelB.classList.remove('active');
+                modelA.classList.add('active');
+                document.body.classList.add('model-a-active');
+                changeTheme('theme-royal');
+            }
+        }
+
+        async function exportColorLockedPDF() {
+            const btn = document.getElementById('pdfBtn');
+            const qualityMode = document.getElementById('pdfQuality').value;
+            const jpegQuality = qualityMode === 'light' ? 0.62 : (qualityMode === 'sharp' ? 0.85 : 0.74);
+            const scale = qualityMode === 'light' ? 1.35 : (qualityMode === 'sharp' ? 1.85 : 1.6);
+
+            const activeModel = document.querySelector('.exam-model.active');
+            const pages = activeModel ? activeModel.querySelectorAll('.page') : [];
+            if (!pages.length || !window.jspdf || !window.html2canvas) {
+                window.print();
+                return;
+            }
+
+            btn.disabled = true;
+            const oldText = btn.textContent;
+            btn.textContent = '⏳ جاري ضغط PDF...';
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                });
+
+                const rootStyle = getComputedStyle(document.body);
+                const primaryColor = rootStyle.getPropertyValue('--primary').trim() || '#0F172A';
+
+                for (let i = 0; i < pages.length; i++) {
+                    const page = pages[i];
+                    const prevShadow = page.style.boxShadow;
+                    const prevMargin = page.style.margin;
+                    page.style.boxShadow = 'none';
+                    page.style.margin = '0';
+
+                    const canvas = await html2canvas(page, {
+                        scale,
+                        useCORS: true,
+                        backgroundColor: '#FFFFFF',
+                        logging: false
+                    });
+
+                    page.style.boxShadow = prevShadow;
+                    page.style.margin = prevMargin;
+
+                    const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
+                    if (i > 0) pdf.addPage('a4', 'portrait');
+                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+
+                    pdf.setDrawColor(primaryColor);
+                    pdf.setLineWidth(0.35);
+                    pdf.rect(2, 2, 206, 293);
+                }
+
+                pdf.save(`Raqeem_Exam_Model_${currentModel}_Color.pdf`);
+            } catch (err) {
+                console.error(err);
+                window.print();
+            } finally {
+                btn.disabled = false;
+                btn.textContent = oldText;
+            }
+        }
+
+        document.getElementById('fontUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const fontFace = new FontFace('CustomUserFont', event.target.result);
+                fontFace.load().then(function(loadedFace) {
+                    document.fonts.add(loadedFace);
+                    document.documentElement.style.setProperty('--main-font', "'CustomUserFont', 'Cairo', sans-serif");
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        document.getElementById('mainLogoUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.querySelectorAll('.main-logo-target').forEach(img => { img.src = event.target.result; img.style.display = 'block'; });
+                document.querySelectorAll('.main-logo-placeholder').forEach(el => { el.style.display = 'none'; });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('watermarkUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.querySelectorAll('.watermark-target').forEach(img => { img.src = event.target.result; img.style.display = 'block'; });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        captureInitialSnapshots();
+    </script>
+</body>
+</html>
