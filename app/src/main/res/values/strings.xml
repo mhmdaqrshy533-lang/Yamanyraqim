@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">محرر الرقيم</string>
+    <string name="app_full_title">محرر الرَّقيم التربوي</string>
+    <string name="app_developer">برمجة وتطوير: المهندس / سهيل الهزبري</string>
+    <string name="default_school_name">مدرسة اليرموك النموذجية</string>
+    <string name="default_school_location">تعز / شرعب الرونة</string>
+    <string name="press_back_again_to_exit">اضغط رجوع مرة أخرى للخروج من التطبيق</string>
+</resources>

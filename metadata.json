@@ -1,0 +1,6 @@
+{
+  "name": "محرر الرقيم التربوي",
+  "description": "محرر الرقيم التربوي — منظومة تعليمية متكاملة تعمل دون إنترنت مع 15 أداة تربوية وإدارية، دعم تعدد المدارس (مدرسة اليرموك النموذجية)، تبديل الأرقام العربية والإنجليزية، وتصدير PDF وCSV وملفات .raq.json.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
